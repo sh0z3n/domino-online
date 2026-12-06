@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>الدومينو الجزائري، العب، تبلوكي، تحفر، البنط</title>
+<title>الدومينو، العب، تبلوكي، تحفر، البنط</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -67,7 +67,7 @@ section{padding:42px 0 6px}
 .tile .half{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:6px;gap:1px}
 .tile.h .half+.half{border-inline-start:2px solid var(--tile-line)}
 .tile.v .half+.half{border-top:2px solid var(--tile-line)}
-.pip{width:7px;height:7px;border-radius:50%;background:transparent;place-self:center}
+.pip{width:9px;height:9px;border-radius:50%;background:transparent;place-self:center}
 .pip.on{background:var(--pip)}
 .felt{background:var(--felt);border:1px solid var(--felt-line);border-radius:20px;padding:22px;color:#f2f2f0;box-shadow:var(--shadow)}
 .felt h3{color:#fff}
@@ -141,7 +141,6 @@ footer{margin-top:52px;border-top:1px solid var(--line);padding:24px 0 38px;colo
   <a href="#play" data-i18n="nav.play">العب</a>
   <a href="#howto" data-i18n="nav.basics">الأساسيات</a>
   <a href="#vocab" data-i18n="nav.vocab">كلمات الدارجة</a>
-  <a href="#quiz" data-i18n="nav.quiz">الكويز</a>
   <span class="lang-switch" role="group" aria-label="Language">
     <button class="lang-btn active" id="langDz" type="button" lang="ar">الدارجة</button>
     <button class="lang-btn" id="langEn" type="button">EN</button>
@@ -149,7 +148,7 @@ footer{margin-top:52px;border-top:1px solid var(--line);padding:24px 0 38px;colo
 </div></nav>
 
 <header class="masthead"><div class="wrap">
-  <h1 data-i18n="hero.title">العب الدومينو <em>على الطريقة الجزائرية</em></h1>
+  <h1 data-i18n="hero.title">العب الدومينو <em>على طريقة القهاوي</em></h1>
   <p class="lead" data-i18n="hero.lead">لعبة الدوبل سيس تاع القهاوي: ماتش فردي ضد الروبوت مع الحفير في السوق، ولا 2 ضد 2 مع شريك. بلوكي الطابلة، عدّ البنط، والأول لـ100 يربح.</p>
   <div class="cta-row">
     <a class="btn btn-primary" href="#play" data-i18n="hero.cta1">العب دروك</a>
@@ -161,7 +160,7 @@ footer{margin-top:52px;border-top:1px solid var(--line);padding:24px 0 38px;colo
 
 <section id="play" style="padding-top:26px">
   <div class="sec-head">
-    <h2 data-i18n="play.title">Play, full games, real Algerian rules</h2>
+    <h2 data-i18n="play.title">Play, full games, real café rules</h2>
     <p data-i18n="play.sub">Two full formats, scored to 100 bent. In the <strong>duel</strong> you dig in the 14-tile souk when you're stuck. In <strong>teams</strong> all 28 tiles are dealt, there's no souk, you pass, and every pass tells the table what you're missing. Tap a tile to play it; if it fits both ends, choose a side.</p>
   </div>
   <div class="tabs" role="tablist">
@@ -292,7 +291,7 @@ footer{margin-top:52px;border-top:1px solid var(--line);padding:24px 0 38px;colo
 <section id="vocab">
   <div class="sec-head">
     <h2 data-i18n="vocab.title">The Darija vocabulary, the words of the table</h2>
-    <p data-i18n="vocab.sub">كلمات طابلة الدومينو الجزائري بالدارجة. تعلّم هاذو وتولي تتبع أي ماتش، وتبان كيما عندك سنين تلعب. اضغط على صنف ولا قلب.</p>
+    <p data-i18n="vocab.sub">كلمات طابلة الدومينو بالدارجة. تعلّم هاذو وتولي تتبع أي ماتش، وتبان كيما عندك سنين تلعب. اضغط على صنف ولا قلب.</p>
   </div>
   <div class="search-row">
     <input id="glossSearch" type="search" data-i18n-ph="vocab.searchPh" placeholder="Search a word… try: block, dig, point, double" aria-label="Search vocabulary">
@@ -304,15 +303,6 @@ footer{margin-top:52px;border-top:1px solid var(--line);padding:24px 0 38px;colo
   </div>
   <div class="gloss-grid" id="glossGrid"></div>
   <p id="glossEmpty" style="display:none;color:var(--muted)" data-i18n="vocab.empty">No word matches, try "hfer", "bent" or "douch".</p>
-</section>
-
-<section id="quiz">
-  <div class="sec-head">
-    <h2 data-i18n="quiz.title">Final check, are you café-ready?</h2>
-    <p data-i18n="quiz.sub">Five questions. Get them right and you can sit at any table in Algeria without fear.</p>
-  </div>
-  <div id="quizBox"></div>
-  <div class="result-box" id="quizResult" style="display:none"></div>
 </section>
 
 </main>
@@ -384,13 +374,13 @@ document.querySelectorAll('.rule-tab').forEach(function(btn){
 var I18N={
 en:{
  'nav.play':'Play','nav.basics':'The basics','nav.modes':'2 players / 4 players','nav.flow':'How a round works','nav.scoring':'Scoring & Tblouki','nav.vocab':'Darija vocabulary','nav.strategy':'Strategy','nav.quiz':'Quiz',
- 'hero.kicker':'Domino, the Algerian café way',
- 'hero.title':'Domino, <em>the Algerian way</em>.',
+ 'hero.kicker':'Domino, the café way',
+ 'hero.title':'Domino, <em>the café way</em>.',
  'hero.lead':'The double-six café game: duel the bot and dig in the souk (<span class="ar">تحفر</span>), or play 2 vs 2 with a bot partner. Block the table (<span class="ar">تبلوكي</span>), count the bent (<span class="ar">البنط</span>), first to 100 wins.',
  'hero.chip1':'tiles, double-six set','hero.chip2':'tiles each to start','hero.chip3':'players duel ·','hero.chip4':'players in teams of 2','hero.chip5':'Match to','hero.chip6':'points',
  'hero.cta1':'Play a game now','hero.cta2':'Learn the words',
  'hero.figcap':'The real classroom: a café table, a chain of tiles, and friends who will not let a bad move pass in silence.',
- 'play.title':'Play, full games, real Algerian rules',
+ 'play.title':'Play, full games, real café rules',
  'play.sub':'Two full formats, scored to 100 bent. In the <strong>duel</strong> you dig in the 14-tile souk when you\'re stuck. In <strong>teams</strong> all 28 tiles are dealt, there\'s no souk, you pass, and every pass tells the table what you\'re missing. Tap a tile to play it; if it fits both ends, choose a side.',
  'play.tabDuel':'Duel, 2 players vs the bot','play.tabTeams':'Teams, 2 vs 2 with a bot partner',
  'on.bot':'Vs the bot','on.online':'Online with friends','on.namePh':'Your name','on.create':'Create room','on.codePh':'Room code','on.join':'Join','on.room':'Room','on.leave':'Leave','on.waiting':'Waiting for players','on.players':'players','on.yourTurn':'Your turn','on.turnOf':'Turn: ','on.badCode':'The code is 4 characters','on.notFound':'Room not found','on.full':'Room is full','on.off':'Connection lost, refresh the page','on.sendCode':'Send the code to your friends','on.nextRound':'The next round starts on its own',
@@ -414,7 +404,7 @@ en:{
  'demo.note':'[6|6] the douch six, placed crosswise, then [6|3] matches its 6.',
  'demo.ends':'Open ends: <span class="end-label">6 on the left</span> · <span class="end-label">3 on the right</span>, a tile with a 6 fits left, a tile with a 3 fits right.',
  'modes.title':'Two ways to sit at the table',
- 'modes.sub':'Algerian domino lives in two formats, both playable above. The duel is pure calculation; the 4-player game is a team sport where reading your partner matters as much as your own tiles. House rules vary a little from café to café, agree on them before the first shuffle.',
+ 'modes.sub':'This domino lives in two formats, both playable above. The duel is pure calculation; the 4-player game is a team sport where reading your partner matters as much as your own tiles. House rules vary a little from café to café, agree on them before the first shuffle.',
  'modes.tabDuel':'2 players, the duel','modes.tabTeams':'4 players, teams of 2','modes.tabTrio':'3 players, the casual one',
  'modes.duelSetupT':'Setup, duel',
  'modes.duelSetup':'• Tiles face down, shuffled on the table (<em>ykhallet</em>).',
@@ -440,7 +430,7 @@ en:{
  'modes.trioHowT':'How it plays',
  'modes.trioHow':'• Same digging rule as the duel: draw until you can play.',
  'modes.trioHow2':'• It\'s the format of "one friend is late", a good warm-up before the real 4-player game starts.',
- 'modes.callout':'<strong>Before any game, Algerians settle three things:</strong> the target score (usually <strong>100</strong>, sometimes 150 for a long evening), who shuffles, and whether the loser pays for the coffees. That last one is not written in any rulebook, and is the most strictly enforced.',
+ 'modes.callout':'<strong>Before any game, the table settles three things:</strong> the target score (usually <strong>100</strong>, sometimes 150 for a long evening), who shuffles, and whether the loser pays for the coffees. That last one is not written in any rulebook, and is the most strictly enforced.',
  'flow.title':'How a round flows, step by step',
  'flow.sub':'One round (<em>manche</em>, <span class="ar">مانش</span>) lasts a few minutes. A match is a series of rounds until a player or team reaches the target.',
  'flow.s1t':'Shuffle & deal','flow.s1p':'Tiles face down, everyone helps shuffle with flat hands (the café swirl). Deal 7 each. Keep your tiles hidden, standing up in front of you.',
@@ -461,7 +451,7 @@ en:{
  'calc.sub':'Enter the pips left in each hand when the table blocks, and see who takes the round and how much bent they score. Works for a duel; for teams, add both partners\' pips together first.',
  'calc.labelA':'Your pips (or your team)','calc.labelB':'Opponent\'s pips (or their team)',
  'vocab.title':'The Darija vocabulary, the words of the table',
- 'vocab.sub':'The words of the Algerian domino table, in Darija. Learn these and you\'ll follow any game, and sound like you\'ve been playing for years. Tap a category or search.',
+ 'vocab.sub':'The words of the domino table, in Darija. Learn these and you\'ll follow any game, and sound like you\'ve been playing for years. Tap a category or search.',
  'vocab.searchPh':'Search a word… try: block, dig, point, double',
  'vocab.fAll':'All','vocab.fActions':'Actions','vocab.fTiles':'Tiles & table','vocab.fScore':'Score & endings','vocab.fPeople':'People & talk',
  'vocab.empty':'No word matches, try "hfer", "bent" or "douch".',
@@ -634,11 +624,11 @@ dz:{
 </script>
 
 <script>
-/* ================= Darija (Algerian Arabic) static texts ================= */
+/* ================= Darija static texts ================= */
 I18N.dz={
  'nav.play':'العب','nav.basics':'الأساسيات','nav.modes':'2 لاعبين / 4 لاعبين','nav.flow':'كيفاش تدور المانش','nav.scoring':'الحساب وتبلوكي','nav.vocab':'كلمات الدارجة','nav.strategy':'الستراتيجية','nav.quiz':'الكويز',
- 'hero.kicker':'الدومينو على طريقة قهاوي الجزائر',
- 'hero.title':'العب الدومينو <em>على الطريقة الجزائرية</em>',
+ 'hero.kicker':'الدومينو على طريقة القهاوي',
+ 'hero.title':'العب الدومينو <em>على طريقة القهاوي</em>',
  'hero.lead':'لعبة الدوبل سيس تاع القهاوي: ماتش فردي ضد الروبوت مع الحفير في السوق (<span class="ar">تحفر</span>)، ولا 2 ضد 2 مع شريك روبوت. بلوكي الطابلة (<span class="ar">تبلوكي</span>)، عدّ البنط (<span class="ar">البنط</span>)، والأول لـ100 يربح.',
  'hero.chip1':'بياسة، طاقم الدوبل سيس','hero.chip2':'بياسات لكل واحد في البداية','hero.chip3':'لاعبين في الفردي ·','hero.chip4':'لاعبين في فرق تاع 2','hero.chip5':'الماتش حتى','hero.chip6':'بنط',
  'hero.cta1':'العب دروك','hero.cta2':'تعلّم الكلمات',
@@ -667,7 +657,7 @@ I18N.dz={
  'demo.note':'[6|6] الدوش سيس، يتحط بالعرض، وممبعد [6|3] يطابق الـ6 تاعو.',
  'demo.ends':'الأطراف المفتوحة: <span class="end-label">6 في اليسار</span> · <span class="end-label">3 في اليمين</span>، بياسة فيها 6 تصلح في اليسار، وبياسة فيها 3 تصلح في اليمين.',
  'modes.title':'زوج طرق باش تقعد في الطابلة',
- 'modes.sub':'الدومينو الجزائري يعيش في زوج صيغ، الزوج يتلعبو الفوق. الفردي حساب صافي؛ لعبة الـ4 لاعبين رياضة جماعية وين قراءة شريكك مهمة قد بياساتك. قوانين الدار تتبدل شوية من قهوة لقهوة، اتفقوا عليها قبل أول تخليطة.',
+ 'modes.sub':'الدومينو يعيش في زوج صيغ، الزوج يتلعبو الفوق. الفردي حساب صافي؛ لعبة الـ4 لاعبين رياضة جماعية وين قراءة شريكك مهمة قد بياساتك. قوانين الدار تتبدل شوية من قهوة لقهوة، اتفقوا عليها قبل أول تخليطة.',
  'modes.tabDuel':'2 لاعبين، الفردي','modes.tabTeams':'4 لاعبين، فرق تاع 2','modes.tabTrio':'3 لاعبين، تاع الصحاب',
  'modes.duelSetupT':'التحضير، الفردي',
  'modes.duelSetup':'• البياسات مقلوبة، يتخلطو على الطابلة (<em>يخلّط</em>).',
@@ -693,7 +683,7 @@ I18N.dz={
  'modes.trioHowT':'كيفاش تتلعب',
  'modes.trioHow':'• نفس قانون الحفير تاع الفردي: اجبد حتى تقدر تلعب.',
  'modes.trioHow2':'• هي صيغة "صاحبنا تعطل"، تسخينة مليحة قبل ما تبدا لعبة الـ4 الحقيقية.',
- 'modes.callout':'<strong>قبل أي ماتش، الجزائريين يتفقو على ثلاثة حوايج:</strong> النتيجة المستهدفة (عادة <strong>100</strong>، وأحيانا 150 لأمسية طويلة)، شكون يخلط، وإذا الخاسر يخلص القهاوي. هذي الأخيرة ما هي مكتوبة في حتى قانون، وهي الأكثر تطبيقا بصرامة.',
+ 'modes.callout':'<strong>قبل أي ماتش، الطابلة تتفق على ثلاثة حوايج:</strong> النتيجة المستهدفة (عادة <strong>100</strong>، وأحيانا 150 لأمسية طويلة)، شكون يخلط، وإذا الخاسر يخلص القهاوي. هذي الأخيرة ما هي مكتوبة في حتى قانون، وهي الأكثر تطبيقا بصرامة.',
  'flow.title':'كيفاش تدور المانش، خطوة بخطوة',
  'flow.sub':'مانش وحدة (<em>مانش</em>، <span class="ar">مانش</span>) تدوم بضعة دقائق. الماتش سلسلة مانشات حتى لاعب ولا فريق يوصل للهدف.',
  'flow.s1t':'خلّط وفرّق','flow.s1p':'البياسات مقلوبة، كل واحد يعاون يخلط بيدين مسطحة (دوّارة القهوة). فرّق 7 لكل واحد. خبي بياساتك، وقفهم قدامك.',
@@ -714,7 +704,7 @@ I18N.dz={
  'calc.sub':'دخّل النقاط اللي بقاو في كل يد كي تتبلوكي الطابلة، وشوف شكون يدي المانش وشحال بنط يربح. تصلح للفردي؛ للفرق، اجمع نقاط الشريكين الزوج قبل.',
  'calc.labelA':'نقاطك (ولا فريقك)','calc.labelB':'نقاط الخصم (ولا فريقهم)',
  'vocab.title':'كلمات الدارجة، كلمات الطابلة',
- 'vocab.sub':'كلمات طابلة الدومينو الجزائري بالدارجة. تعلّم هاذو وتولي تتبع أي ماتش، وتبان كيما عندك سنين تلعب. اضغط على صنف ولا قلب.',
+ 'vocab.sub':'كلمات طابلة الدومينو بالدارجة. تعلّم هاذو وتولي تتبع أي ماتش، وتبان كيما عندك سنين تلعب. اضغط على صنف ولا قلب.',
  'vocab.searchPh':'قلب على كلمة… جرّب: بلوك، حفر، بنط، دوبل',
  'vocab.fAll':'الكل','vocab.fActions':'الأفعال','vocab.fTiles':'البياسات والطابلة','vocab.fScore':'الحساب والنهايات','vocab.fPeople':'الناس والهدرة',
  'vocab.empty':'ما كاش كلمة تطابق، جرّب "حفر"، "بنط" ولا "دوش".',
@@ -725,7 +715,7 @@ I18N.dz={
  'strat.c4t':'رمي البياسات الثقيلة بكري','strat.c4p':'[6|6]، [6|5]، [5|5] هوما 12 و11 و10 نقاط خطر صافي إذا تبلوكات اللعبة. العب البياسات الثقيلة وانت تقدر، إلا إذا الدوبل هو الخروج المضمون تاعك ممبعد.',
  'strat.c5t':'عند 4: العب لشريكك','strat.c5p':'كي شريكك يفوّت، التفويتة تقولك على رقم ناقص: <strong>ما تفتحش هذاك الرقم في جهتو أبدا</strong>، وافتحو ضد الخصم اللي سبب التفويتة. شوف كل تفويتة؛ هوما يرسمو يدين كل واحد.',
  'strat.c6t':'خلي بياسة هروب وحدة','strat.c6p':'قبل ما تبلوكي ولا تسكر، تحقق: إذا الأطراف ولاو X وY، مازال نتحرك؟ المحترفين دايما يخليو بياسة تغطي الطرف اللي راح يخلقوه. تبلوكي روحك هي التبلوكي الكلاسيكية تاع المبتدئين، عليك نتا.',
- 'quiz.title':'الامتحان الأخير، واجد للقهوة؟','quiz.sub':'خمسة أسئلة. جاوبهم صح وتقدر تقعد في أي طابلة في الجزائر بلا خوف.',
+ 'quiz.title':'الامتحان الأخير، واجد للقهوة؟','quiz.sub':'خمسة أسئلة. جاوبهم صح وتقدر تقعد في أي طابلة بلا خوف.',
  'gloss.sayit':'قولها:','cat.actions':'الأفعال','cat.tiles':'البياسات والطابلة','cat.score':'الحساب والنهايات','cat.people':'الناس والهدرة'
 };
 
@@ -788,7 +778,7 @@ function renderGloss(){
     shown++;
     var d=document.createElement('article');
     d.className='gloss';
-    d.innerHTML='<div class="cat">'+t('cat.'+g.cat)+'</div><div class="ar-word ar" dir="rtl" lang="ar">'+g.ar+'</div><div class="translit">'+g.tr+'</div><p>'+(LANG==='dz'?g.dz:g.en)+'</p><div class="ex"><b>'+t('gloss.sayit')+'</b> '+g.ex+'</div>';
+    d.innerHTML='<div class="cat">'+t('cat.'+g.cat)+'</div><div class="ar-word ar" dir="rtl" lang="ar">'+g.ar+'</div><div class="translit">'+g.tr+'</div><p>'+(LANG==='dz'?g.dz:g.en)+'</p>';
     glossGrid.appendChild(d);
   });
   document.getElementById('glossEmpty').style.display=shown?'none':'block';
@@ -841,7 +831,8 @@ function buildQuiz(){
     d.innerHTML=h; box.appendChild(d);
   });
 }
-document.getElementById('quizBox').addEventListener('click',function(e){
+var quizBoxEl=document.getElementById('quizBox');
+if(quizBoxEl) quizBoxEl.addEventListener('click',function(e){
   var btn=e.target.closest('.quiz-opt'); if(!btn||btn.disabled) return;
   var qi=+btn.dataset.q, oi=+btn.dataset.o, item=QUIZ[qi];
   var qEl=btn.closest('.quiz-q');
@@ -899,10 +890,10 @@ function tileFaceTexture(a,b){
     var xs=[106,256,406], ys=[88,256,424];
     pos.forEach(function(p){
       var cx=ox+xs[p%3], cy=ys[Math.floor(p/3)];
-      var pg=g.createRadialGradient(cx-13,cy-15,5,cx,cy,43);
-      pg.addColorStop(0,'#3c3c40'); pg.addColorStop(0.72,'#17171a'); pg.addColorStop(1,'#0b0b0d');
-      g.beginPath(); g.arc(cx,cy,41,0,Math.PI*2); g.fillStyle=pg; g.fill();
-      g.beginPath(); g.arc(cx,cy+3,41,0,Math.PI*2); g.strokeStyle='rgba(70,64,50,.28)'; g.lineWidth=2; g.stroke();
+      var pg=g.createRadialGradient(cx-13,cy-15,5,cx,cy,54);
+      pg.addColorStop(0,'#2a2a2e'); pg.addColorStop(0.72,'#101012'); pg.addColorStop(1,'#050506');
+      g.beginPath(); g.arc(cx,cy,52,0,Math.PI*2); g.fillStyle=pg; g.fill();
+      g.beginPath(); g.arc(cx,cy+3,52,0,Math.PI*2); g.strokeStyle='rgba(70,64,50,.28)'; g.lineWidth=2; g.stroke();
     });
   }
   pips(a,0); pips(b,512);
@@ -1017,6 +1008,29 @@ function createDominoScene(canvas){
   felt.position.y=-0.3; felt.receiveShadow=true; table.add(felt);
   scene.add(table);
 
+  /* two dice sitting in the corner, café style */
+  function dieFace(n){
+    var cv=document.createElement('canvas'); cv.width=256; cv.height=256;
+    var g=cv.getContext('2d');
+    g.fillStyle='#f7f4ec'; g.fillRect(0,0,256,256);
+    g.strokeStyle='rgba(0,0,0,.18)'; g.lineWidth=6; g.strokeRect(3,3,250,250);
+    var pos={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];
+    var xs=[58,128,198], ys=[58,128,198];
+    g.fillStyle='#111113';
+    pos.forEach(function(p){ g.beginPath(); g.arc(xs[p%3],ys[Math.floor(p/3)],26,0,Math.PI*2); g.fill(); });
+    var tex=new THREE.CanvasTexture(cv); tex.encoding=THREE.sRGBEncoding;
+    return tex;
+  }
+  function makeDie(faces,x,z,ry){
+    var mats=faces.map(function(n){ return new THREE.MeshStandardMaterial({map:dieFace(n),roughness:0.35,metalness:0.02}); });
+    var die=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.95,0.95),mats);
+    die.position.set(x,0.48,z); die.rotation.y=ry;
+    die.castShadow=true; die.receiveShadow=true;
+    scene.add(die);
+  }
+  makeDie([3,4,5,2,1,6],-11.1,6.9,0.4);
+  makeDie([2,5,6,1,4,3],-9.9,7.4,-0.3);
+
   var tileGeo=new THREE.BoxGeometry(2,0.34,1);
   var edgeMat=new THREE.MeshStandardMaterial({color:0xe7e0cd,roughness:0.45,metalness:0.02});
   var bottomMat=new THREE.MeshStandardMaterial({color:0x1b1a17,roughness:0.6});
@@ -1104,7 +1118,7 @@ function createDominoScene(canvas){
   var markers={};
   function makeMarker(side){
     var grp=new THREE.Group();
-    var plane=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.35),
+    var plane=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.0),
       new THREE.MeshBasicMaterial({transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
     plane.rotation.x=-Math.PI/2; plane.position.y=0.06;
     plane.userData={kind:'end',side:side};
