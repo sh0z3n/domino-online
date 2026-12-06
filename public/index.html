@@ -1,469 +1,1870 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دومينو أونلاين</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>الدومينو الجزائري، العب، تبلوكي، تحفر، البنط</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #111; color: #f5f5f5; min-height: 100vh; }
-  .wrap { max-width: 900px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 28px; text-align: center; margin: 12px 0 4px; letter-spacing: .5px; }
-  h2 { font-size: 22px; margin: 26px 0 10px; }
-  h3 { font-size: 17px; margin: 16px 0 6px; }
-  p { line-height: 1.8; color: #ddd; }
-  .sub { text-align: center; color: #aaa; font-size: 14px; margin-bottom: 14px; }
-  nav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
-  nav a { color: #fff; text-decoration: none; border: 1px solid #444; border-radius: 999px; padding: 7px 16px; font-size: 14px; }
-  nav a:hover { background: #fff; color: #000; }
-  .card { background: #1c1c1c; border: 1px solid #333; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
-  input, button { font: inherit; }
-  input { background: #000; color: #fff; border: 1px solid #444; border-radius: 10px; padding: 10px 12px; width: 100%; margin-bottom: 10px; }
-  button { background: #fff; color: #000; border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 700; cursor: pointer; }
-  button:disabled { opacity: .35; cursor: default; }
-  button.ghost { background: transparent; color: #fff; border: 1px solid #555; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; }
-  .row > * { flex: 1; }
-  .hidden { display: none !important; }
-  .code { font-size: 34px; font-weight: 800; letter-spacing: 6px; text-align: center; direction: ltr; }
-  .players { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .p { flex: 1; min-width: 120px; background: #000; border: 1px solid #333; border-radius: 10px; padding: 8px 10px; font-size: 14px; }
-  .p.turn { border-color: #fff; }
-  .p .nm { font-weight: 700; }
-  .p .off { color: #e66; }
-  .scores { text-align: center; font-size: 18px; font-weight: 700; margin-bottom: 10px; }
-  .table { background: #222; border: 1px solid #333; border-radius: 14px; padding: 16px; min-height: 150px; }
-  .chain { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; direction: ltr; }
-  .tile { background: #fff; color: #000; border-radius: 6px; display: flex; box-shadow: 0 2px 6px rgba(0,0,0,.5); flex: none; }
-  .tile .half { width: 30px; height: 30px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 3px; }
-  .tile .half + .half { border-left: 1px solid #bbb; }
-  .tile.vert { flex-direction: column; }
-  .tile.vert .half + .half { border-left: 0; border-top: 1px solid #bbb; }
-  .pip { width: 6px; height: 6px; border-radius: 50%; background: transparent; place-self: center; }
-  .pip.on { background: #000; }
-  .hand { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; direction: ltr; margin-top: 12px; }
-  .hand .tile { cursor: pointer; }
-  .hand .tile.sel { outline: 3px solid #fff; transform: translateY(-6px); }
-  .actions { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
-  .log { font-size: 13px; color: #bbb; margin-top: 12px; line-height: 1.7; }
-  .banner { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .banner .box { background: #fff; color: #000; border-radius: 16px; padding: 28px 34px; text-align: center; max-width: 90vw; }
-  .banner .big { font-size: 34px; font-weight: 800; margin-bottom: 8px; }
-  .err { color: #f88; text-align: center; min-height: 20px; font-size: 14px; margin-top: 8px; }
-  .turnmsg { text-align: center; font-weight: 700; margin: 10px 0; font-size: 17px; }
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-  .step { background: #000; border: 1px solid #333; border-radius: 12px; padding: 14px; }
-  .step .num { font-size: 26px; font-weight: 800; }
-  .ex { background: #000; border: 1px solid #333; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 14px; }
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
-  .chip { border: 1px solid #555; border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer; background: transparent; color: #fff; }
-  .chip.on { background: #fff; color: #000; font-weight: 700; }
-  .words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-  .word { background: #000; border: 1px solid #333; border-radius: 12px; padding: 14px; }
-  .word .cat { font-size: 12px; color: #999; }
-  .word .w { font-size: 22px; font-weight: 800; margin: 4px 0 2px; }
-  .word .lat { color: #aaa; font-size: 13px; direction: ltr; text-align: right; }
-  .word .say { color: #bbb; font-size: 13px; margin-top: 8px; line-height: 1.7; }
-  .q { background: #000; border: 1px solid #333; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-  .q .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-  .q .opts button { text-align: right; background: #1c1c1c; color: #fff; border: 1px solid #444; font-weight: 400; }
-  .q .opts button.good { background: #fff; color: #000; font-weight: 700; }
-  .q .opts button.bad { border-color: #e66; color: #e66; }
-  .q .why { font-size: 13px; color: #bbb; margin-top: 8px; line-height: 1.7; }
+:root{
+  --bg:#ffffff; --surface:#ffffff; --surface2:#f4f4f2; --ink:#121214; --muted:#5b5d60;
+  --line:#e3e3de; --felt:#101012; --felt-line:#2b2b2f;
+  --tile:#ffffff; --tile-line:#cfcfc8; --pip:#121214;
+  --shadow:0 8px 24px rgba(18,18,20,.07); --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0a0a0b; --surface:#131314; --surface2:#1b1b1d; --ink:#f4f4f1; --muted:#a4a6a9;
+    --line:#262628; --felt:#101012; --felt-line:#2b2b2f;
+    --tile:#ffffff; --tile-line:#cfcfc8; --pip:#121214;
+    --shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.6;font-size:16.5px}
+html[lang="ar"] body{font-family:Cairo,Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Cairo,Inter,sans-serif;line-height:1.15;margin:0;font-weight:900}
+.ar{font-family:Cairo,sans-serif;font-weight:900}
+a{color:var(--ink)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:44px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.topnav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topnav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none;align-items:center}
+.topnav a{flex:0 0 auto;text-decoration:none;color:var(--ink);font-weight:700;font-size:.92rem;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.topnav a:hover{border-color:var(--ink)}
+.lang-switch{flex:0 0 auto;display:flex;gap:4px;margin-inline-start:auto;background:var(--surface);border:1.5px solid var(--ink);border-radius:999px;padding:3px}
+.lang-btn{border:none;background:transparent;color:var(--ink);font-weight:800;padding:7px 14px;border-radius:999px;cursor:pointer;font-size:.9rem;min-height:36px}
+.lang-btn.active{background:var(--ink);color:var(--bg)}
+.masthead{padding:48px 0 8px;text-align:center}
+.masthead h1{font-size:clamp(2.1rem,5.2vw,3.3rem);letter-spacing:-.01em}
+.masthead h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.masthead p.lead{font-size:1.1rem;color:var(--muted);max-width:58ch;margin:16px auto 24px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;text-decoration:none;font-weight:800;padding:13px 20px;border-radius:12px;font-size:1rem;min-height:48px}
+.btn-primary{background:var(--ink);color:var(--bg)}
+.btn-primary:hover{opacity:.85}
+.btn-ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--ink)}
+section{padding:42px 0 6px}
+.sec-head{max-width:68ch;margin-bottom:22px}
+.sec-head h2{font-size:clamp(1.6rem,3.4vw,2.3rem);margin-bottom:10px}
+.sec-head p{color:var(--muted);margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h3{font-size:1.18rem;margin-bottom:8px}
+.card p{color:var(--muted);margin:0}
+.card p+p{margin-top:8px}
+.num-badge{display:inline-flex;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);align-items:center;justify-content:center;font-weight:900;margin-bottom:12px}
+.tile{display:inline-flex;background:var(--tile);border:2px solid var(--tile-line);border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.15);overflow:hidden;vertical-align:middle}
+.tile.h{flex-direction:row;width:92px;height:48px}
+.tile.v{flex-direction:column;width:48px;height:92px}
+.tile .half{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:6px;gap:1px}
+.tile.h .half+.half{border-inline-start:2px solid var(--tile-line)}
+.tile.v .half+.half{border-top:2px solid var(--tile-line)}
+.pip{width:7px;height:7px;border-radius:50%;background:transparent;place-self:center}
+.pip.on{background:var(--pip)}
+.felt{background:var(--felt);border:1px solid var(--felt-line);border-radius:20px;padding:22px;color:#f2f2f0;box-shadow:var(--shadow)}
+.felt h3{color:#fff}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.tab-btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;padding:12px 20px;border-radius:999px;cursor:pointer;font-size:1rem}
+.tab-btn.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.game-panel{display:none}
+.game-panel.active{display:block}
+.game-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.score-pill{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:8px 14px;font-weight:800}
+.score-pill.turn{outline:2px solid #fff;background:rgba(255,255,255,.22)}
+.hand-label{font-weight:800;font-size:.88rem;letter-spacing:.03em;color:#cfcfcb;margin:14px 0 8px}
+html[lang="ar"] .hand-label{letter-spacing:0}
+.game-log{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:12px 16px;font-size:.95rem;min-height:56px;margin-top:14px;color:#e9e9e6}
+.game-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn-gold{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.65)}
+.btn-light{background:#fff;color:#111214}
+.btn-outline-light{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}
+.turn-banner{margin-top:12px;font-weight:900;font-size:1.02rem;background:rgba(255,255,255,.07);border-radius:10px;padding:9px 14px;text-align:center;color:#fff}
+.glcanvas{width:100%;height:460px;display:block;border-radius:12px;background:#17171a;touch-action:pan-y;cursor:grab}
+.glcanvas:active{cursor:grabbing}
+@media (max-width:640px){.glcanvas{height:400px}}
+.end-label{display:inline-block;font-weight:800;background:#fff;color:#111214;border-radius:999px;padding:3px 11px;font-size:.88rem}
+.callout{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:16px 18px;margin:18px 0}
+.callout p{margin:0}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.search-row input{flex:1 1 260px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:1rem}
+.filter-btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer}
+.filter-btn.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.gloss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.gloss{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.gloss .ar-word{font-size:1.9rem;line-height:1.2}
+.gloss .translit{font-weight:900;color:var(--ink);font-size:1.05rem}
+.gloss .cat{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+html[lang="ar"] .gloss .cat{letter-spacing:0}
+.gloss p{color:var(--muted);font-size:.95rem;margin:8px 0 0}
+.gloss .ex{margin-top:10px;background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.gloss .ex b{color:var(--ink)}
+.result-box{margin-top:16px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px;font-weight:700}
+.quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
+.quiz-q h3{font-size:1.05rem;margin-bottom:12px}
+.quiz-opts{display:grid;gap:8px}
+.quiz-opt{text-align:start;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer;font-size:1rem}
+.quiz-opt.correct{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.quiz-opt.wrong{border-color:var(--line);border-style:dashed;color:var(--muted)}
+.quiz-feedback{font-weight:700;margin-top:10px;display:none}
+.stage{position:relative}
+.win-banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;pointer-events:none;padding:16px}
+.win-banner[hidden]{display:none}
+.win-card{pointer-events:auto;cursor:pointer;background:#fdfcf9;color:#111214;border:2px solid #111214;border-radius:14px;padding:24px 38px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:winpop .45s cubic-bezier(.2,1.5,.4,1);max-width:92%}
+.win-title{font-family:Cairo,Inter,sans-serif;font-weight:900;font-size:clamp(1.45rem,4.6vw,2.3rem);line-height:1.25}
+.win-sub{font-weight:800;font-size:clamp(1rem,3vw,1.25rem);margin-top:5px;color:#333}
+@keyframes winpop{from{transform:scale(.65) translateY(14px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.zoom-btns{position:absolute;inset-inline-end:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.zoom-btn{width:42px;height:42px;min-height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(12,12,14,.6);color:#fff;font-size:1.35rem;font-weight:800;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
+.zoom-btn:hover{background:rgba(12,12,14,.85)}
+footer{margin-top:52px;border-top:1px solid var(--line);padding:24px 0 38px;color:var(--muted);font-size:.92rem}
+@media (max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.win-card{animation:none}}
+.online-bar{margin-bottom:14px}
+.online-modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.online-box{border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--surface)}
+.online-box .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.online-box input{flex:1;min-width:140px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink)}
+.online-msg{margin-top:8px;color:var(--muted);font-weight:700;text-align:center}
+.online-status{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>دومينو أونلاين</h1>
-  <div class="sub">الدومينو الجزائري مع صحابك، الأول لـ100 بنط</div>
+<nav class="topnav"><div class="wrap">
+  <a href="#play" data-i18n="nav.play">العب</a>
+  <a href="#howto" data-i18n="nav.basics">الأساسيات</a>
+  <a href="#vocab" data-i18n="nav.vocab">كلمات الدارجة</a>
+  <a href="#quiz" data-i18n="nav.quiz">الكويز</a>
+  <span class="lang-switch" role="group" aria-label="Language">
+    <button class="lang-btn active" id="langDz" type="button" lang="ar">الدارجة</button>
+    <button class="lang-btn" id="langEn" type="button">EN</button>
+  </span>
+</div></nav>
 
-  <nav>
-    <a href="#play">العب</a>
-    <a href="#basics">الأساسيات</a>
-    <a href="#words">كلمات الدارجة</a>
-    <a href="#quiz">الكويز</a>
-  </nav>
+<header class="masthead"><div class="wrap">
+  <h1 data-i18n="hero.title">العب الدومينو <em>على الطريقة الجزائرية</em></h1>
+  <p class="lead" data-i18n="hero.lead">لعبة الدوبل سيس تاع القهاوي: ماتش فردي ضد الروبوت مع الحفير في السوق، ولا 2 ضد 2 مع شريك. بلوكي الطابلة، عدّ البنط، والأول لـ100 يربح.</p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="#play" data-i18n="hero.cta1">العب دروك</a>
+    <a class="btn btn-ghost" href="#vocab" data-i18n="hero.cta2">تعلّم الكلمات</a>
+  </div>
+</div></header>
 
-  <!-- the game -->
-  <div id="play">
-    <div id="lobby" class="card">
-      <input id="name" placeholder="اسمك" maxlength="20">
-      <div class="row">
-        <button id="createDuel">ماتش فردي (2 لاعبين)</button>
-        <button id="createTeams">فرق (4 لاعبين)</button>
-      </div>
-      <div style="height:14px"></div>
-      <input id="joinCode" placeholder="كود الغرفة (4 حروف)" maxlength="4" style="text-transform:uppercase; direction:ltr; text-align:center;">
-      <button id="joinBtn" class="ghost" style="width:100%">ادخل للغرفة</button>
-      <div class="err" id="lobbyErr"></div>
-    </div>
+<main class="wrap">
 
-    <div id="waiting" class="card hidden">
-      <div style="text-align:center; margin-bottom:8px;">ابعت الكود لصحابك:</div>
-      <div class="code" id="roomCode"></div>
-      <div style="text-align:center; color:#aaa; margin-top:8px;" id="waitMsg">نستنى اللاعبين...</div>
-    </div>
-
-    <div id="game" class="hidden">
-      <div class="scores" id="scores"></div>
-      <div class="players" id="players"></div>
-      <div class="table"><div class="chain" id="chain"></div></div>
-      <div class="turnmsg" id="turnMsg"></div>
-      <div class="hand" id="hand"></div>
-      <div class="actions">
-        <button id="playL" disabled>حط على اليسار</button>
-        <button id="playR" disabled>حط على اليمين</button>
-        <button id="digBtn" class="ghost hidden">احفر في السوق</button>
-        <button id="passBtn" class="ghost hidden">فات (باس)</button>
-      </div>
-      <div class="err" id="gameErr"></div>
-      <div class="log" id="log"></div>
-    </div>
+<section id="play" style="padding-top:26px">
+  <div class="sec-head">
+    <h2 data-i18n="play.title">Play, full games, real Algerian rules</h2>
+    <p data-i18n="play.sub">Two full formats, scored to 100 bent. In the <strong>duel</strong> you dig in the 14-tile souk when you're stuck. In <strong>teams</strong> all 28 tiles are dealt, there's no souk, you pass, and every pass tells the table what you're missing. Tap a tile to play it; if it fits both ends, choose a side.</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab-btn game-tab active" data-game="duel" role="tab" data-i18n="play.tabDuel">Duel, 2 players vs the bot</button>
+    <button class="tab-btn game-tab" data-game="teams" role="tab" data-i18n="play.tabTeams">Teams, 2 vs 2 with a bot partner</button>
   </div>
 
-  <!-- the basics -->
-  <h2 id="basics">الأساسيات في 30 ثانية</h2>
-  <p>قانون واحد يسير اللعبة كاملة: البياسة تتحط غير بجنب طرف عندو نفس الرقم. كلش آخر، الحفير، التبلوكي، والعياط، يخرج من هنا.</p>
-  <div style="height:12px"></div>
-  <div class="steps">
-    <div class="step">
-      <div class="num">1</div>
-      <h3>الطاقم</h3>
-      <p>الطاقم العادي فيه 28 بياسة، من الدوبل بلان [0|0] حتى الدوبل سيس [6|6]. كل نص فيه من 0 حتى 6 نقاط. الجهة الفارغة يتقالها البلان، ما تسوى والو، ومفيدة بزاف بالحيلة.</p>
+  <!-- DUEL -->
+  <div class="game-panel active" id="game-duel">
+    <div class="online-bar">
+      <div class="online-modes">
+        <button type="button" class="tab-btn active" id="duelModeBot" data-i18n="on.bot">ضد الروبوت</button>
+        <button type="button" class="tab-btn" id="duelModeOnline" data-i18n="on.online">أونلاين مع صحابك</button>
+      </div>
+      <div class="online-box" id="duelLobby" hidden>
+        <div class="row">
+          <input id="duelName" maxlength="20" data-i18n-ph="on.namePh" placeholder="اسمك">
+          <button type="button" class="btn btn-primary" id="duelCreate" data-i18n="on.create">اصنع غرفة</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input id="duelJoinCode" maxlength="4" style="text-transform:uppercase;direction:ltr;text-align:center" data-i18n-ph="on.codePh" placeholder="كود الغرفة">
+          <button type="button" class="btn btn-ghost" id="duelJoin" data-i18n="on.join">ادخل</button>
+        </div>
+        <div class="online-msg" id="duelLobbyMsg"></div>
+      </div>
+      <div class="online-box online-status" id="duelOnlineStatus" hidden>
+        <span><span data-i18n="on.room">الغرفة</span>: <b id="duelRoomCode" style="direction:ltr"></b> · <span id="duelPlayers"></span></span>
+        <button type="button" class="btn btn-ghost" id="duelLeave" data-i18n="on.leave">اخرج</button>
+      </div>
     </div>
-    <div class="step">
-      <div class="num">2</div>
-      <h3>السلسلة</h3>
-      <p>البياسات يتحطو في سلسلة طويلة وحدة على الطابلة. دايما كاين زوج أطراف مفتوحة. تلعب في الطرف اليسار ولا اليمين، البياسة تاعك لازم تطابق رقم هذاك الطرف. الدوبل يتحط بالعرض.</p>
+    <div class="felt">
+      <div class="game-head">
+        <h3 style="margin:0" data-i18n="duel.title">Table du café, the duel</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="score-pill"><span data-i18n="duel.you">You</span>: <span id="scoreYou">0</span> <span data-i18n="lbl.bent">bent</span></span>
+          <span class="score-pill"><span data-i18n="duel.bot">Bot</span>: <span id="scoreBot">0</span> <span data-i18n="lbl.bent">bent</span></span>
+          <span class="score-pill"><span data-i18n="duel.souk">Souk</span>: <span id="soukCount">14</span></span>
+          <span class="score-pill"><span data-i18n="lbl.target">Target</span>: 100</span>
+        </div>
+      </div>
+      <div class="hand-label" style="margin-top:10px"><span data-i18n="duel.botHand">Bot's hand</span>, <span id="botCount">7</span> <span data-i18n="lbl.hidden">tiles hidden</span> · <span data-i18n="duel.yourHand">Your hand is at the front of the table, tap a tile, then tap an end of the chain</span></div>
+      <div class="stage">
+        <canvas id="duelCanvas" class="glcanvas"></canvas>
+        <div class="win-banner" id="duelWin" hidden><div class="win-card"><div class="win-title"></div><div class="win-sub"></div></div></div>
+        <div class="zoom-btns">
+          <button type="button" class="zoom-btn" data-scene="duel" data-zoom="in" aria-label="Zoom in / قرّب">+</button>
+          <button type="button" class="zoom-btn" data-scene="duel" data-zoom="out" aria-label="Zoom out / بعّد">−</button>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:10px" id="endsInfo"></div>
+      <div class="game-actions">
+        <button class="btn btn-light" id="newRound" data-i18n="duel.new">New round, khallet w farraq!</button>
+        <button class="btn btn-gold" id="digBtn" disabled data-i18n="duel.dig">Ahfer, dig in the souk</button>
+      </div>
+      <div class="game-log" id="gameLog"></div>
     </div>
-    <div class="step">
-      <div class="num">3</div>
-      <h3>الهدف</h3>
-      <p>كون الأول اللي يلعب بياساتو كامل، ولا، كي تتبلوكي الطابلة، خليك شاد أقل عدد نقاط. تربح النقاط اللي بقاو في يدين الآخرين. الأول اللي يوصل 100 نقطة يربح الماتش.</p>
-    </div>
+    <div class="callout"><p data-i18n="duel.teach"><strong>What the bot teaches you:</strong> watch the log, every time the bot digs, it tells you which number it was missing. That's exactly the information real players memorise. And when the table blocks, the log calls it by its name: <em>tblouki</em>.</p></div>
   </div>
 
-  <h3>النهاية 1: "دومينو!"</h3>
-  <p>لعبت آخر بياسة تاعك. تربح كامل النقاط اللي بقاو في يدي كل خصم (في الفرق: في يدي الخصمين الزوج). نظيفة، بصوت عالي، وتستاهل جولة تعليقات من الطابلة كاملة.</p>
-  <div class="ex">مثال: الخصوم شادين [6|3] و[5|5]، يعني 9 + 10 = 19 بنط ليك.</div>
+  <!-- TEAMS -->
+  <div class="game-panel" id="game-teams">
+    <div class="online-bar">
+      <div class="online-modes">
+        <button type="button" class="tab-btn active" id="teamsModeBot" data-i18n="on.bot">ضد الروبوت</button>
+        <button type="button" class="tab-btn" id="teamsModeOnline" data-i18n="on.online">أونلاين مع صحابك</button>
+      </div>
+      <div class="online-box" id="teamsLobby" hidden>
+        <div class="row">
+          <input id="teamsName" maxlength="20" data-i18n-ph="on.namePh" placeholder="اسمك">
+          <button type="button" class="btn btn-primary" id="teamsCreate" data-i18n="on.create">اصنع غرفة</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input id="teamsJoinCode" maxlength="4" style="text-transform:uppercase;direction:ltr;text-align:center" data-i18n-ph="on.codePh" placeholder="كود الغرفة">
+          <button type="button" class="btn btn-ghost" id="teamsJoin" data-i18n="on.join">ادخل</button>
+        </div>
+        <div class="online-msg" id="teamsLobbyMsg"></div>
+      </div>
+      <div class="online-box online-status" id="teamsOnlineStatus" hidden>
+        <span><span data-i18n="on.room">الغرفة</span>: <b id="teamsRoomCode" style="direction:ltr"></b> · <span id="teamsPlayers"></span></span>
+        <button type="button" class="btn btn-ghost" id="teamsLeave" data-i18n="on.leave">اخرج</button>
+      </div>
+    </div>
+    <div class="felt">
+      <div class="game-head">
+        <h3 style="margin:0" data-i18n="teams.title">Table des amis, 2 vs 2</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="score-pill"><span data-i18n="teams.us">Your team</span>: <span id="tScoreUs">0</span> <span data-i18n="lbl.bent">bent</span></span>
+          <span class="score-pill"><span data-i18n="teams.them">Opponents</span>: <span id="tScoreThem">0</span> <span data-i18n="lbl.bent">bent</span></span>
+          <span class="score-pill"><span data-i18n="lbl.target">Target</span>: 100</span>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas id="teamsCanvas" class="glcanvas"></canvas>
+        <div class="win-banner" id="teamsWin" hidden><div class="win-card"><div class="win-title"></div><div class="win-sub"></div></div></div>
+        <div class="zoom-btns">
+          <button type="button" class="zoom-btn" data-scene="teams" data-zoom="in" aria-label="Zoom in / قرّب">+</button>
+          <button type="button" class="zoom-btn" data-scene="teams" data-zoom="out" aria-label="Zoom out / بعّد">−</button>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:10px" id="tEndsInfo"></div>
+      <div class="turn-banner" id="tTurn"></div>
+      <div class="game-actions">
+        <button class="btn btn-light" id="tNewRound" data-i18n="teams.new">New round, khallet w farraq!</button>
+        <button class="btn btn-gold" id="tPassBtn" disabled data-i18n="teams.pass">Pass, ypassi</button>
+      </div>
+      <div class="game-log" id="tLog"></div>
+    </div>
+    <div class="callout"><p data-i18n="teams.note"><strong>Playing for shrikek:</strong> your partner sits across from you. When he passes on a number, never open that number on his side, and do feed it to the opponents. The log narrates every pass so you can learn to read the table like a café regular.</p></div>
+  </div>
+</section>
 
-  <h3>النهاية 2: تبلوكي (مبلوكية)</h3>
-  <p>الطرفين الزوج يبينو أرقام ما عند حتى واحد. اللعبة تبلوكات. كل واحد يعد النقاط في يدو: المجموع الأصغر يربح المانش ويربح الفرق، نقاط الآخرين ناقص نقاطو. تعادل في المجاميع؟ المانش عادة تتعاود ولا تتقسم، على حساب قانون الدار.</p>
-  <div class="ex">مثال: نتا شاد 8 نقاط، والخصم تاعك شاد 21، تربح 21 ناقص 8 = 13 بنط.</div>
+<section id="howto">
+  <div class="sec-head">
+    <h2 data-i18n="basics.title">الأساسيات في 30 ثانية</h2>
+    <p data-i18n="basics.sub">قانون واحد يسير اللعبة كاملة: <strong>البياسة تتحط غير بجنب طرف عندو نفس الرقم.</strong> كلش آخر، الحفير، التبلوكي، والعياط، يخرج من هنا.</p>
+  </div>
+  <div class="grid3">
+    <div class="card"><span class="num-badge">1</span><h3 data-i18n="basics.c1t">الطاقم</h3><p data-i18n="basics.c1p">الطاقم العادي فيه <strong>28 بياسة</strong>، من الدوبل بلان [0|0] حتى الدوبل سيس [6|6]. كل نص فيه من 0 حتى 6 نقاط. الجهة الفارغة يتقالها <strong>البلان</strong> (<span class="ar">البلان</span>)، ما تسوى والو، ومفيدة بزاف بالحيلة.</p></div>
+    <div class="card"><span class="num-badge">2</span><h3 data-i18n="basics.c2t">السلسلة</h3><p data-i18n="basics.c2p">البياسات يتحطو في سلسلة طويلة وحدة على الطابلة. دايما كاين <strong>زوج أطراف مفتوحة</strong>. تلعب في الطرف اليسار ولا اليمين، البياسة تاعك لازم تطابق رقم هذاك الطرف. الدوبل يتحط بالعرض.</p></div>
+    <div class="card"><span class="num-badge">3</span><h3 data-i18n="basics.c3t">الهدف</h3><p data-i18n="basics.c3p">كون الأول اللي <strong>يلعب بياساتو كامل</strong>، ولا، كي تتبلوكي الطابلة، خليك شاد <strong>أقل عدد نقاط</strong>. تربح النقاط اللي بقاو في يدين الآخرين. الأول اللي يوصل 100 نقطة يربح الماتش.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card"><h3 data-i18n="scoring.e1t">النهاية 1، "دومينو!"</h3><p data-i18n="scoring.e1p">لعبت آخر بياسة تاعك. تربح <strong>كامل النقاط اللي بقاو في يدي كل خصم</strong> (في الفرق: في يدي الخصمين الزوج). نظيفة، بصوت عالي، وتستاهل جولة تعليقات من الطابلة كاملة.</p><p data-i18n="scoring.e1ex"><em>مثال:</em> الخصوم شادين [6|3] و[5|5] ← 9 + 10 = <strong>19 بنط</strong> ليك.</p></div>
+    <div class="card"><h3><span data-i18n="scoring.e2t">النهاية 2، تبلوكي</span> <span class="ar">تبلوكي</span> <span data-i18n="scoring.e2t2">(مبلوكية)</span></h3><p data-i18n="scoring.e2p">الطرفين الزوج يبينو أرقام ما عند حتى واحد. اللعبة <strong>تبلوكات</strong>. كل واحد يعد النقاط في يدو: <strong>المجموع الأصغر يربح المانش</strong> ويربح الفرق، نقاط الآخرين ناقص نقاطو. تعادل في المجاميع؟ المانش عادة تتعاود ولا تتقسم، على حساب قانون الدار.</p><p data-i18n="scoring.e2ex"><em>مثال:</em> نتا شاد 8 نقاط، والخصم تاعك شاد 21 ← تربح 21 − 8 = <strong>13 بنط</strong>.</p></div>
+  </div>
+</section>
 
-  <!-- the words -->
-  <h2 id="words">كلمات الدارجة، كلمات الطابلة</h2>
-  <p>كلمات طابلة الدومينو الجزائري بالدارجة. تعلّم هاذو وتولي تتبع أي ماتش، وتبان كيما عندك سنين تلعب. اضغط على صنف ولا قلب.</p>
-  <div style="height:10px"></div>
-  <input id="wordSearch" placeholder="قلب على كلمة… جرّب: بلوك، حفر، بنط، دوبل">
-  <div class="chips" id="wordChips"></div>
-  <div class="words" id="wordGrid"></div>
+<section id="vocab">
+  <div class="sec-head">
+    <h2 data-i18n="vocab.title">The Darija vocabulary, the words of the table</h2>
+    <p data-i18n="vocab.sub">كلمات طابلة الدومينو الجزائري بالدارجة. تعلّم هاذو وتولي تتبع أي ماتش، وتبان كيما عندك سنين تلعب. اضغط على صنف ولا قلب.</p>
+  </div>
+  <div class="search-row">
+    <input id="glossSearch" type="search" data-i18n-ph="vocab.searchPh" placeholder="Search a word… try: block, dig, point, double" aria-label="Search vocabulary">
+    <button class="filter-btn active" data-cat="all" data-i18n="vocab.fAll">All</button>
+    <button class="filter-btn" data-cat="actions" data-i18n="vocab.fActions">Actions</button>
+    <button class="filter-btn" data-cat="tiles" data-i18n="vocab.fTiles">Tiles &amp; table</button>
+    <button class="filter-btn" data-cat="score" data-i18n="vocab.fScore">Score &amp; endings</button>
+    <button class="filter-btn" data-cat="people" data-i18n="vocab.fPeople">People &amp; talk</button>
+  </div>
+  <div class="gloss-grid" id="glossGrid"></div>
+  <p id="glossEmpty" style="display:none;color:var(--muted)" data-i18n="vocab.empty">No word matches, try "hfer", "bent" or "douch".</p>
+</section>
 
-  <!-- the quiz -->
-  <h2 id="quiz">الامتحان الأخير، واجد للقهوة؟</h2>
-  <p>خمسة أسئلة. جاوبهم صح وتقدر تقعد في أي طابلة في الجزائر بلا خوف.</p>
-  <div style="height:12px"></div>
+<section id="quiz">
+  <div class="sec-head">
+    <h2 data-i18n="quiz.title">Final check, are you café-ready?</h2>
+    <p data-i18n="quiz.sub">Five questions. Get them right and you can sit at any table in Algeria without fear.</p>
+  </div>
   <div id="quizBox"></div>
-  <div class="scores" id="quizScore"></div>
-</div>
+  <div class="result-box" id="quizResult" style="display:none"></div>
+</section>
 
-<div id="banner" class="banner hidden"><div class="box"><div class="big" id="bannerBig"></div><div id="bannerSmall"></div></div></div>
+</main>
+
 
 <script>
-// ---------- the game ----------
-const $ = id => document.getElementById(id);
-let ws, mySeat = -1, myMode = 'duel', selected = null, lastState = null;
+/* ================= Language state ================= */
+var LANG='dz';
+function t(k){ return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k; }
+function msg(k){ return MSG[LANG][k]||MSG.en[k]; }
 
-const PIPS = {
-  0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
-};
-function halfEl(n) {
-  const h = document.createElement('div'); h.className = 'half';
-  for (let i = 0; i < 9; i++) {
-    const p = document.createElement('div');
-    p.className = 'pip' + (PIPS[n].includes(i) ? ' on' : '');
-    h.appendChild(p);
-  }
-  return h;
+/* ================= Tile rendering ================= */
+var PIP_POS = {0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function halfHTML(v){
+  var cells='';
+  for(var i=0;i<9;i++){ cells += '<span class="pip'+(PIP_POS[v].indexOf(i)>=0?' on':'')+(v===1?' red':'')+'"></span>'; }
+  return '<span class="half">'+cells+'</span>';
 }
-function tileEl(t, vert) {
-  const d = document.createElement('div');
-  d.className = 'tile' + (vert ? ' vert' : '');
-  d.appendChild(halfEl(t[0]));
-  d.appendChild(halfEl(t[1]));
+function tileEl(a,b,opts){
+  opts=opts||{};
+  var d=document.createElement('span');
+  d.className='tile '+(opts.vertical?'v':'h')+(opts.pick?' pick':'')+(opts.small?' small':'');
+  d.innerHTML=halfHTML(a)+halfHTML(b);
+  d.setAttribute('aria-label','Domino '+a+'-'+b);
   return d;
 }
-
-function connect(cb) {
-  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  ws = new WebSocket(proto + '://' + location.host);
-  ws.onopen = cb;
-  ws.onmessage = ev => handle(JSON.parse(ev.data));
-  ws.onclose = () => { $('lobbyErr').textContent = 'انقطع الاتصال، عاود حدّث الصفحة'; };
+function backEl(){
+  var d=document.createElement('span');
+  d.className='tile h';
+  d.innerHTML='<span class="half" style="background:#141416;border-radius:6px"></span><span class="half" style="background:#141416;border-radius:6px"></span>';
+  return d;
 }
-function send(o) { ws.send(JSON.stringify(o)); }
-
-// no name typed? give a random one so two windows do not collide
-function myName() {
-  const typed = $('name').value.trim();
-  if (typed) return typed;
-  return 'لاعب ' + Math.floor(100 + Math.random() * 900);
+function backElV(){
+  var d=document.createElement('span');
+  d.className='tile v';
+  d.innerHTML='<span class="half" style="background:#141416;border-radius:6px"></span><span class="half" style="background:#141416;border-radius:6px"></span>';
+  return d;
+}
+function renderDemo(){
+  var c=document.getElementById('demoChain'); if(!c) return; c.innerHTML='';
+  c.appendChild(tileEl(6,6,{vertical:true}));
+  c.appendChild(tileEl(6,3));
+  var info=document.createElement('span');
+  info.style.cssText='width:100%;text-align:center;color:#cfe8d4;font-size:.92rem';
+  info.textContent=t('demo.note');
+  c.appendChild(info);
+  document.getElementById('demoEnds').innerHTML=t('demo.ends');
 }
 
-$('createDuel').onclick = () => start('duel');
-$('createTeams').onclick = () => start('teams');
-function start(mode) {
-  const name = myName();
-  connect(() => send({ type: 'create', mode: mode, name: name }));
+/* ================= Tabs ================= */
+document.querySelectorAll('.game-tab').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.game-tab').forEach(function(b){b.classList.remove('active')});
+    document.querySelectorAll('.game-panel').forEach(function(p){p.classList.remove('active')});
+    btn.classList.add('active');
+    document.getElementById('game-'+btn.dataset.game).classList.add('active');
+  });
+});
+document.querySelectorAll('.rule-tab').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.rule-tab').forEach(function(b){b.classList.remove('active')});
+    document.querySelectorAll('.mode-panel').forEach(function(p){p.classList.remove('active')});
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.mode).classList.add('active');
+  });
+});
+
+/* ================= Static translations ================= */
+var I18N={
+en:{
+ 'nav.play':'Play','nav.basics':'The basics','nav.modes':'2 players / 4 players','nav.flow':'How a round works','nav.scoring':'Scoring & Tblouki','nav.vocab':'Darija vocabulary','nav.strategy':'Strategy','nav.quiz':'Quiz',
+ 'hero.kicker':'Domino, the Algerian café way',
+ 'hero.title':'Domino, <em>the Algerian way</em>.',
+ 'hero.lead':'The double-six café game: duel the bot and dig in the souk (<span class="ar">تحفر</span>), or play 2 vs 2 with a bot partner. Block the table (<span class="ar">تبلوكي</span>), count the bent (<span class="ar">البنط</span>), first to 100 wins.',
+ 'hero.chip1':'tiles, double-six set','hero.chip2':'tiles each to start','hero.chip3':'players duel ·','hero.chip4':'players in teams of 2','hero.chip5':'Match to','hero.chip6':'points',
+ 'hero.cta1':'Play a game now','hero.cta2':'Learn the words',
+ 'hero.figcap':'The real classroom: a café table, a chain of tiles, and friends who will not let a bad move pass in silence.',
+ 'play.title':'Play, full games, real Algerian rules',
+ 'play.sub':'Two full formats, scored to 100 bent. In the <strong>duel</strong> you dig in the 14-tile souk when you\'re stuck. In <strong>teams</strong> all 28 tiles are dealt, there\'s no souk, you pass, and every pass tells the table what you\'re missing. Tap a tile to play it; if it fits both ends, choose a side.',
+ 'play.tabDuel':'Duel, 2 players vs the bot','play.tabTeams':'Teams, 2 vs 2 with a bot partner',
+ 'on.bot':'Vs the bot','on.online':'Online with friends','on.namePh':'Your name','on.create':'Create room','on.codePh':'Room code','on.join':'Join','on.room':'Room','on.leave':'Leave','on.waiting':'Waiting for players','on.players':'players','on.yourTurn':'Your turn','on.turnOf':'Turn: ','on.badCode':'The code is 4 characters','on.notFound':'Room not found','on.full':'Room is full','on.off':'Connection lost, refresh the page','on.sendCode':'Send the code to your friends','on.nextRound':'The next round starts on its own',
+ 'duel.title':'Table du café, the duel','duel.you':'You','duel.bot':'Bot','duel.souk':'Souk',
+ 'lbl.bent':'bent','lbl.target':'Target','lbl.hidden':'tiles hidden','lbl.sideQ':'This tile fits both ends, play it:','lbl.left':'On the left','lbl.right':'On the right ','lbl.cancel':'Cancel',
+ 'duel.botHand':'Bot\'s hand','duel.yourHand':'Your hand, tap a tile, then tap an end of the chain',
+ 'duel.new':'New round, khallet w farraq!','duel.dig':'Ahfer, dig in the souk',
+ 'duel.teach':'<strong>What the bot teaches you:</strong> watch the log, every time the bot digs, it tells you which number it was missing. That\'s exactly the information real players memorise. And when the table blocks, the log calls it by its name: <em>tblouki</em>.',
+ 'teams.title':'Table des amis, 2 vs 2','teams.us':'Your team','teams.them':'Opponents',
+ 'teams.partner':'Shriki, your partner','teams.oppL':'Opponent','teams.oppR':'Opponent',
+ 'teams.yourHand':'Your hand, on your turn, tap a tile, then tap an end of the chain',
+ 'teams.new':'New round, khallet w farraq!','teams.pass':'Pass, ypassi',
+ 'teams.note':'<strong>Playing for shrikek:</strong> your partner sits across from you. When he passes on a number, never open that number on his side, and do feed it to the opponents. The log narrates every pass so you can learn to read the table like a café regular.',
+ 'basics.title':'The basics in 30 seconds',
+ 'basics.sub':'One rule runs the whole game: <strong>a tile can only be placed next to an end with the same number.</strong> Everything else, the digging, the blocking, the shouting, grows out of that.',
+ 'basics.c1t':'The set','basics.c1p':'A standard set has <strong>28 tiles</strong>, from double-blank [0|0] to double-six [6|6]. Each half carries 0 to 6 pips. The blank side is called <strong>el blanc</strong> (<span class="ar">البلان</span>)، worth nothing, and sneaky useful.',
+ 'basics.c2t':'The chain','basics.c2p':'Tiles are laid in one long chain on the table. There are always <strong>two open ends</strong>. You play on the left end or the right end, your tile must match that end\'s number. Doubles are placed crosswise.',
+ 'basics.c3t':'The goal','basics.c3p':'Be the first to <strong>play all your tiles</strong>, or, when the table blocks, be left holding the <strong>fewest pips</strong>. You score the pips still sitting in everyone else\'s hands. First to 100 points wins the match.',
+ 'demo.title':'Reading a tile, try it',
+ 'demo.p':'This is the famous <strong>double-six</strong>, the <em>douch six</em> (<span class="ar">دوش سيس</span>). Whoever holds it usually opens the very first round. Below it, a [6|3]: it can be played on a 6 end (with its 6 side) or on a 3 end (flipped around).',
+ 'demo.note':'[6|6] the douch six, placed crosswise, then [6|3] matches its 6.',
+ 'demo.ends':'Open ends: <span class="end-label">6 on the left</span> · <span class="end-label">3 on the right</span>, a tile with a 6 fits left, a tile with a 3 fits right.',
+ 'modes.title':'Two ways to sit at the table',
+ 'modes.sub':'Algerian domino lives in two formats, both playable above. The duel is pure calculation; the 4-player game is a team sport where reading your partner matters as much as your own tiles. House rules vary a little from café to café, agree on them before the first shuffle.',
+ 'modes.tabDuel':'2 players, the duel','modes.tabTeams':'4 players, teams of 2','modes.tabTrio':'3 players, the casual one',
+ 'modes.duelSetupT':'Setup, duel',
+ 'modes.duelSetup':'• Tiles face down, shuffled on the table (<em>ykhallet</em>).',
+ 'modes.duelSetup2':'• Each player draws <strong>7 tiles</strong>.',
+ 'modes.duelSetup3':'• The other <strong>14 tiles stay face down</strong> in a pile, that\'s <strong>es-souk</strong> (<span class="ar">السوق</span>), literally "the market", also called the talon. This pile is the heart of the duel.',
+ 'modes.duelSetup4':'• First round: whoever has the double-six opens. After that, the winner of the previous round opens.',
+ 'modes.duelHowT':'How it plays',
+ 'modes.duelHow':'• No matching tile? You <strong>dig, tahfer (<span class="ar">تحفر</span>)</strong>: draw from es-souk one tile at a time until you find one that fits, or the souk runs out.',
+ 'modes.duelHow2':'• Souk empty and still nothing fits? You pass (<em>ypass / yfawwet</em>).',
+ 'modes.duelHow3':'• Because half the set is hidden in the souk, the duel is a game of patience and memory: count which numbers are already out.',
+ 'modes.teamsSetupT':'Setup, teams of 2',
+ 'modes.teamsSetup':'• Partners sit <strong>facing each other</strong>; opponents on the sides. Turn order goes around the table.',
+ 'modes.teamsSetup2':'• Each player takes <strong>7 tiles, and that\'s all 28</strong>. There is <strong>no souk, no digging</strong>.',
+ 'modes.teamsSetup3':'• Double-six opens the first round; the winning team opens the next ones.',
+ 'modes.teamsSetup4':'• Scores are counted <strong>per team</strong>: your partner\'s remaining pips count against you both.',
+ 'modes.teamsHowT':'How it plays',
+ 'modes.teamsHow':'• Can\'t play? You simply <strong>pass</strong>, and everyone at the table learns something about your hand. Passing is information.',
+ 'modes.teamsHow2':'• The art is playing <strong>for your partner</strong> (<em>shriki</em>, <span class="ar">شريكي</span>): open the number he needs, block the number the opponent on your side is waiting for, and never leave your partner stranded.',
+ 'modes.teamsHow3':'• Table talk is part of the game, but naming your tiles out loud is cheating, even at a friendly café.',
+ 'modes.trioSetupT':'Setup, 3 players',
+ 'modes.trioSetup':'• Each player draws <strong>7 tiles</strong>; the remaining <strong>7 form a small souk</strong> to dig from.',
+ 'modes.trioSetup2':'• Everyone plays for themselves, no partners, no mercy.',
+ 'modes.trioHowT':'How it plays',
+ 'modes.trioHow':'• Same digging rule as the duel: draw until you can play.',
+ 'modes.trioHow2':'• It\'s the format of "one friend is late", a good warm-up before the real 4-player game starts.',
+ 'modes.callout':'<strong>Before any game, Algerians settle three things:</strong> the target score (usually <strong>100</strong>, sometimes 150 for a long evening), who shuffles, and whether the loser pays for the coffees. That last one is not written in any rulebook, and is the most strictly enforced.',
+ 'flow.title':'How a round flows, step by step',
+ 'flow.sub':'One round (<em>manche</em>, <span class="ar">مانش</span>) lasts a few minutes. A match is a series of rounds until a player or team reaches the target.',
+ 'flow.s1t':'Shuffle & deal','flow.s1p':'Tiles face down, everyone helps shuffle with flat hands (the café swirl). Deal 7 each. Keep your tiles hidden, standing up in front of you.',
+ 'flow.s2t':'The opener','flow.s2p':'First round: the double-six starts, laid in the middle. Later rounds: last round\'s winner plays any tile first. The opener chooses the number the whole chain starts from, a real advantage.',
+ 'flow.s3t':'Take turns matching the ends','flow.s3p':'On your turn, place one tile matching the left or right open end. Slamming it down with a satisfying <em>khbat</em> is optional but culturally encouraged.',
+ 'flow.s4t':'Stuck? Dig or pass','flow.s4p':'With a souk (2 or 3 players): draw tiles one by one until you can play. At 4 players there\'s no souk, you pass, and the table notes what you\'re missing.',
+ 'flow.s5t':'The round ends, two ways','flow.s5p':'Either someone plays their last tile and shouts <strong>"Domino!"</strong>, or the chain blocks completely, <strong>tblouki (<span class="ar">تبلوكي</span>)</strong>، and nobody can move. Then everyone counts.',
+ 'flow.s6t':'Count el bent','flow.s6p':'The winner scores the pips left in the losers\' hands. Write it down (a scrap of paper and a borrowed pen is the traditional scoreboard), shuffle, and go again until someone hits 100.',
+ 'scoring.title':'Scoring, and the famous Tblouki',
+ 'scoring.sub':'<strong>El bent</strong> (<span class="ar">البنط</span>, from the French <em>point</em>) is the score itself. Every pip left in a loser\'s hand becomes bent for the winner.',
+ 'scoring.e1t':'Ending 1, "Domino!"',
+ 'scoring.e1p':'You played your last tile. You score <strong>all the pips remaining in every opponent\'s hand</strong> (in teams: in both opponents\' hands). Clean, loud, and worth a round of commentary from the whole table.',
+ 'scoring.e1ex':'<em>Example:</em> opponents hold [6|3] and [5|5] → 9 + 10 = <strong>19 bent</strong> for you.',
+ 'scoring.e2t':'Ending 2, Tblouki','scoring.e2t2':'(blocked)',
+ 'scoring.e2p':'Both ends show numbers nobody holds. The game is <strong>blocked, tbloukat</strong>. Everyone counts the pips in their own hand: <strong>the lowest total wins the round</strong> and scores the difference, the other players\' pips minus their own. Tied totals? The round is usually replayed or split, by house rule.',
+ 'scoring.e2ex':'<em>Example:</em> you hold 8 pips, your opponent holds 21 → you win 21 − 8 = <strong>13 bent</strong>.',
+ 'calc.title':'Tblouki calculator, who wins this block?',
+ 'calc.sub':'Enter the pips left in each hand when the table blocks, and see who takes the round and how much bent they score. Works for a duel; for teams, add both partners\' pips together first.',
+ 'calc.labelA':'Your pips (or your team)','calc.labelB':'Opponent\'s pips (or their team)',
+ 'vocab.title':'The Darija vocabulary, the words of the table',
+ 'vocab.sub':'The words of the Algerian domino table, in Darija. Learn these and you\'ll follow any game, and sound like you\'ve been playing for years. Tap a category or search.',
+ 'vocab.searchPh':'Search a word… try: block, dig, point, double',
+ 'vocab.fAll':'All','vocab.fActions':'Actions','vocab.fTiles':'Tiles & table','vocab.fScore':'Score & endings','vocab.fPeople':'People & talk',
+ 'vocab.empty':'No word matches, try "hfer", "bent" or "douch".',
+ 'strat.title':'Strategy, how the old café players win','strat.sub':'Beginners play the tile that fits. Winners play the tile that hurts.',
+ 'strat.c1t':'Count what\'s out','strat.c1p':'Every number 0–6 appears on exactly <strong>7 tiles</strong>. Track them. If six 5s are already on the table and you hold the seventh, the 5 is <em>yours</em>, play it whenever you want a guaranteed move.',
+ 'strat.c2t':'Force them to dig','strat.c2p':'In a duel, when your opponent digs (<em>tahfer</em>), note which end made them dig: that\'s a number they don\'t have. Feed them that number again and again. Every tile they draw is future bent for you.',
+ 'strat.c3t':'Block on purpose','strat.c3p':'If your hand is light (few pips), steering the game to a <strong>tblouki</strong> is a win, not an accident. Push both ends toward numbers that are exhausted on the table.',
+ 'strat.c4t':'Dump heavy tiles early','strat.c4p':'[6|6], [6|5], [5|5] are 12, 11 and 10 pips of pure risk if the game blocks. Play heavy tiles while you can, unless a double is your guaranteed exit later.',
+ 'strat.c5t':'At 4: play for shrikek','strat.c5p':'When your partner passes, a pass tells you a missing number: <strong>never open that number on his side</strong>, and do open it against the opponent who caused the pass. Watch every pass; they map everyone\'s hands.',
+ 'strat.c6t':'Keep one escape tile','strat.c6p':'Before blocking or closing, check: if the ends become X and Y, do I still move? Pros always hold a tile covering the end they\'re about to create. Blocking yourself is the classic beginner <em>tblouki</em>, on you.',
+ 'quiz.title':'Final check, are you café-ready?','quiz.sub':'Five questions. Get them right and you can sit at any table in Algeria without fear.',
+ 'gloss.sayit':'Say it:','cat.actions':'Actions','cat.tiles':'Tiles & table','cat.score':'Score & endings','cat.people':'People & talk'
+},
+dz:{}
+};
+</script>
+
+<script>
+/* ================= Game messages (bilingual) ================= */
+var MSG={
+en:{
+ welcome:function(){return 'Welcome to the café. Press <b>New round</b>, winner of the round scores the pips left in the loser\'s hand. Reach 100 bent to win the match.';},
+ emptyStart:function(){return 'The table is empty, start a round.';},
+ emptyPlay:function(){return 'The table is empty, tap any tile to open.';},
+ noTiles:function(){return 'No tiles left';},
+ handPlaceholder:function(){return 'Your tiles will appear here.';},
+ ends:function(l,r){return 'Open ends: <span class="end-label">'+l+' left</span> · <span class="end-label">'+r+' right</span>, tap a tile, then tap an end of the chain.';},
+ selectedHint:function(tile,fl,fr){ return '['+tile[0]+'|'+tile[1]+'] picked up, tap the end of the chain where you want it.'; },
+ noFit:function(tile,l,r){return '['+tile[0]+'|'+tile[1]+'] fits neither end ('+l+' / '+r+'). Try another tile, or <b>ahfer</b>, dig!';},
+ youPlayed:function(tile){return 'You played ['+tile[0]+'|'+tile[1]+']. Bot is thinking… watch what it does.';},
+ botPlayed:function(tile,side,dug,note){return 'Bot '+(dug?'dug '+dug+' tile(s) first (<b>tahfer</b>, it was missing an end!), then ':'')+'played ['+tile[0]+'|'+tile[1]+'] on the '+(side==='L'?'left':'right')+'. '+note;},
+ botPass:function(dug){return 'Bot '+(dug?'dug '+dug+' tile(s), <b>tahfer</b>!, and still ':'')+'cannot play. <b>Ypassi</b>, it passes. '+(dug?'Remember: digging means it was missing that end\'s number. ':'')+'Your turn.';},
+ noteYourTurn:function(){return 'Your turn.';},
+ noteDig:function(l,r){return 'You have nothing for '+l+' or '+r+', <b>ahfer!</b> Hit the dig button.';},
+ dugFound:function(tile){return 'You dug and found ['+tile[0]+'|'+tile[1]+'], <b>it plays!</b> Tap it, then tap an end of the chain.';},
+ dugMiss:function(tile,l,r,left){return 'You dug ['+tile[0]+'|'+tile[1]+'], doesn\'t fit '+l+' / '+r+' either. <b>Keep digging (tahfer)</b>, that\'s the rule: you dig until you can play. ('+left+' left in the souk)';},
+ dugLast:function(tile){return 'You dug the last tile ['+tile[0]+'|'+tile[1]+'], still nothing fits and the souk is empty. You pass.';},
+ youPass:function(){return 'Souk empty, nothing fits, you pass (<b>ypass</b>).';},
+ digBtnLabel:function(n){return 'Ahfer, dig in the souk ('+n+' left)';},
+ digBtnPass:function(){return 'Pass, the souk is empty';},
+ roundBotOpens:function(v){return '<b>Khallet w farraq!</b> Shuffled and dealt: 7 each, 14 in the souk. The bot holds the highest double ['+v+'|'+v+'], the <b>douch</b>, so it opens.';},
+ roundYouOpen:function(v){return '<b>Khallet w farraq!</b> Shuffled and dealt: 7 each, 14 in the souk. You hold the highest double ['+v+'|'+v+'], the <b>douch</b>, so <b>you open</b>: tap any tile to lay it. Café tradition says the douch six starts the very first game; after that, the round winner opens.';},
+ roundNoDoubles:function(){return '<b>Khallet w farraq!</b> No doubles dealt at all, rare! By house rule here, you open with any tile.';},
+ botOpened:function(tile,l){return 'Bot opened with the douch ['+tile[0]+'|'+tile[1]+']. Your turn, tap a tile with a '+l+' and place it on an end of the chain.';},
+ dominoYou:function(pts){return '<b>DOMINO!</b> You played your last tile! The bot still held '+pts+' pips, <b>you score '+pts+' bent!</b> Press New round.';},
+ dominoBot:function(pts,tiles){return '<b>Domino for the bot.</b> You still held '+pts+' pips ('+tiles+'), <b>the bot scores '+pts+' bent</b>. Press New round.';},
+ blockedTie:function(p){return '<b>TBLOUKI!</b> The table is blocked and it\'s a tie, '+p+' pips each. Round replayed, nobody scores. Press New round.';},
+ blockedYou:function(yp,bp,pts){return '<b>TBLOUKI, the table blocked!</b> Your hand: '+yp+' pips, bot\'s hand: '+bp+' pips. Lightest hand wins: <b>you score '+pts+' bent!</b> Press New round.';},
+ blockedBot:function(yp,bp,pts){return '<b>TBLOUKI, the table blocked!</b> Your hand: '+yp+' pips, bot\'s hand: '+bp+' pips. The bot was lighter, <b>it scores '+pts+' bent</b>. Heavy tiles hurt when it blocks! Press New round.';},
+ matchYou:function(){return '<br><b>MATCH WON, 100 bent reached!</b> El qahwa 3la el khasir: the coffee is on the bot. Scores reset, start a new round to play again.';},
+ matchBot:function(){return '<br><b>The bot reached 100 bent and wins the match.</b> Coffee is on you this time. Scores reset, new round starts a fresh match.';},
+ /* Teams */
+ tWelcome:function(){return 'Welcome to the team table. Press <b>New round</b>, 7 tiles each, no souk. You and <b>Shriki</b> (your partner, across the table) play against the two opponents. First team to 100 bent wins.';},
+ tIdle:function(){return 'Press New round to deal the tiles.';},
+ tTurnYou:function(){return 'Your turn';},
+ tTurnName:function(name){return ''+name+' is playing…';},
+ name:function(i){return ['You','the left opponent','Shriki (your partner)','the right opponent'][i];},
+ nameYou:function(){return 'You';},
+ tRoundStart:function(openerName,isYou,first){return '<b>Khallet w farraq!</b> All 28 tiles dealt, no souk. '+(isYou?'<b>You open</b>, tap any tile to lay it.':openerName+' opens the round.')+(first?' Highest double starts the first round; after that, the round winner opens.':'');},
+ tPlayed:function(name,tile,side,isYou){return (isYou?'You':''+name)+' played ['+tile[0]+'|'+tile[1]+'] on the '+(side==='L'?'left':'right')+'.';},
+ tPass:function(name,isYou,l,r){return (isYou?'You':''+name)+' cannot play and <b>passes (ypass)</b>, no '+l+', no '+r+' in that hand. Remember it!';},
+ tYourHintPlay:function(){return ' Tap a tile, then tap an end of the chain.';},
+ tYourHintPass:function(l,r){return ' You hold no '+l+' and no '+r+', press <b>Pass</b>.';},
+ tDomino:function(name,isYou,pts){return '<b>DOMINO by '+(isYou?'you':name)+'!</b> '+(isYou?'Your team':'Their team')+' scores the pips in both opponents\' hands: <b>'+pts+' bent</b>. Press New round.';},
+ tBlockedTie:function(us,them){return '<b>TBLOUKI!</b> Nobody can move. Team pips: you '+us+', them '+them+'. <b>Tie</b>, nobody scores. Press New round.';},
+ tBlockedUs:function(us,them,pts){return '<b>TBLOUKI!</b> Nobody can move. Team pips: you '+us+', them '+them+'. Your team is lighter: <b>you score '+pts+' bent!</b> Press New round.';},
+ tBlockedThem:function(us,them,pts){return '<b>TBLOUKI!</b> Nobody can move. Team pips: you '+us+', them '+them+'. They were lighter: <b>they score '+pts+' bent</b>. Press New round.';},
+ tMatchUs:function(){return '<br><b>YOUR TEAM REACHES 100 BENT, MATCH WON!</b> El qahwa 3la el khasir: coffee is on the opponents. Scores reset.';},
+ tMatchThem:function(){return '<br><b>The opponents reach 100 bent and win the match.</b> Coffee is on your team this time. Scores reset.';},
+ /* Win banners */
+ bDominoYou:function(){return 'DOMINO! You win the round';},
+ bDominoBot:function(){return 'Domino, the bot wins the round';},
+ bBlockYou:function(){return 'TBLOUKI! You win the blocked round';},
+ bBlockBot:function(){return 'TBLOUKI, the bot wins the blocked round';},
+ bTie:function(){return 'TBLOUKI, tied round, nobody scores';},
+ bMatchYou:function(){return 'MATCH WON, you reached 100 bent!';},
+ bMatchBot:function(){return 'Match over, the bot reached 100 bent';},
+ bCoffee:function(){return 'Coffee is on the loser!';},
+ bPts:function(n){return '+'+n+' bent';},
+ bDominoUs:function(){return 'DOMINO! Your team wins the round';},
+ bDominoThem:function(){return 'Domino, the opponents win the round';},
+ bBlockUs:function(){return 'TBLOUKI! Your team wins the blocked round';},
+ bBlockThem:function(){return 'TBLOUKI, the opponents win the blocked round';},
+ bMatchUs:function(){return 'MATCH WON, your team reached 100 bent!';},
+ bMatchThem:function(){return 'Match over, the opponents reached 100 bent';},
+ /* Calculator */
+ calcTie:function(a){return '<b>Tie, '+a+' pips each.</b> Tblouki with equal hands: most cafés replay the round or split it. Nobody scores.';},
+ calcYou:function(a,b){return '<b>You win the tblouki!</b> Your '+a+' pips beat their '+b+'. You score '+b+' − '+a+' = <b>'+(b-a)+' bent</b>.';},
+ calcOpp:function(a,b){return '<b>The opponent wins the tblouki.</b> Their '+b+' pips beat your '+a+'. They score '+a+' − '+b+' = <b>'+(a-b)+' bent</b>. Lesson: dump heavy tiles before the block.';},
+ /* Quiz results */
+ quizPerfect:function(c,n){return '<b>'+c+'/'+n+', Café-ready!</b> You know tblouki, tahfer and el bent like a regular. Yalla, find a table.';},
+ quizGood:function(c,n){return '<b>'+c+'/'+n+', Almost there.</b> Re-read the vocabulary cards, play one game above, and retake it in your head at the café.';},
+ quizStart:function(c,n){return '<b>'+c+'/'+n+', Good start.</b> Scroll back to the vocabulary and the round-flow sections, then play a round: the game log teaches as you go.';},
+ quizCorrect:function(){return 'Correct! ';},
+ quizWrong:function(){return 'Not quite. ';}
+},
+dz:{
+ welcome:function(){return 'مرحبا بيك في القهوة. اضغط <b>مانش جديدة</b>، رابح المانش يربح النقاط اللي بقاو في يد الخاسر. الأول اللي يوصل 100 بنط يربح الماتش.';},
+ emptyStart:function(){return 'الطابلة فارغة، ابدا مانش.';},
+ emptyPlay:function(){return 'الطابلة فارغة، اضغط أي بياسة باش تفتح.';},
+ noTiles:function(){return 'ما بقى حتى بياسة';},
+ handPlaceholder:function(){return 'بياساتك يبانو هنا.';},
+ ends:function(l,r){return 'الأطراف المفتوحة: <span class="end-label">'+l+' في اليسار</span> · <span class="end-label">'+r+' في اليمين</span>، اضغط بياسة، وممبعد اضغط طرف من السلسلة.';},
+ selectedHint:function(tile,fl,fr){ return '['+tile[0]+'|'+tile[1]+'] في يدك، اضغط طرف السلسلة وين تحب تحطها.'; },
+ noFit:function(tile,l,r){return '['+tile[0]+'|'+tile[1]+'] ما تصلح في حتى طرف ('+l+' / '+r+'). جرّب بياسة أخرى، ولا <b>احفر</b>!';},
+ youPlayed:function(tile){return 'لعبت ['+tile[0]+'|'+tile[1]+']. الروبوت راه يخمم… شوف واش يدير.';},
+ botPlayed:function(tile,side,dug,note){return 'الروبوت '+(dug?'حفر '+dug+' بياسة قبل (<b>تحفر</b>، كان ناقصو طرف!)، وممبعد ':'')+'لعب ['+tile[0]+'|'+tile[1]+'] في '+(side==='L'?'اليسار':'اليمين')+'. '+note;},
+ botPass:function(dug){return 'الروبوت '+(dug?'حفر '+dug+' بياسة، <b>تحفر</b>!، ومازال ':'')+'ما يقدرش يلعب. <b>يباصي</b>، يفوّت. '+(dug?'تفكر: الحفير يعني كان ناقصو رقم هذاك الطرف. ':'')+'دورك.';},
+ noteYourTurn:function(){return 'دورك.';},
+ noteDig:function(l,r){return 'ما عندك لا '+l+' لا '+r+'، <b>احفر!</b> اضغط زر الحفير.';},
+ dugFound:function(tile){return 'حفرت ولقيت ['+tile[0]+'|'+tile[1]+']، <b>تصلح!</b> اضغط عليها، وممبعد اضغط طرف من السلسلة.';},
+ dugMiss:function(tile,l,r,left){return 'حفرت ['+tile[0]+'|'+tile[1]+']، ما تصلحش في '+l+' / '+r+' ثاني. <b>كمل احفر (تحفر)</b>، هذي هي القاعدة: تحفر حتى تقدر تلعب. (بقاو '+left+' في السوق)';},
+ dugLast:function(tile){return 'حفرت آخر بياسة ['+tile[0]+'|'+tile[1]+']، ومازال ما تصلح حتى وحدة والسوق خلص. تفوّت.';},
+ youPass:function(){return 'السوق خلص، ما تصلح حتى وحدة، تفوّت (<b>يباص</b>).';},
+ digBtnLabel:function(n){return 'احفر، احفر في السوق (بقاو '+n+')';},
+ digBtnPass:function(){return 'فوّت، السوق خلص';},
+ roundBotOpens:function(v){return '<b>خلّط و فرّق!</b> تخلطو وتفرقو: 7 لكل واحد، 14 في السوق. الروبوت عندو أعلى دوبل ['+v+'|'+v+']، <b>الدوش</b>، هو يفتح.';},
+ roundYouOpen:function(v){return '<b>خلّط و فرّق!</b> تخلطو وتفرقو: 7 لكل واحد، 14 في السوق. نتا عندك أعلى دوبل ['+v+'|'+v+']، <b>الدوش</b>، <b>نتا تفتح</b>: اضغط أي بياسة باش تحطها. عادة القهوة تقول الدوش سيس يفتح أول ماتش؛ ممبعد رابح المانش هو اللي يفتح.';},
+ roundNoDoubles:function(){return '<b>خلّط و فرّق!</b> ما توزع حتى دوبل، نادر! على قانون الدار هنا، نتا تفتح بأي بياسة.';},
+ botOpened:function(tile,l){return 'الروبوت فتح بالدوش ['+tile[0]+'|'+tile[1]+']. دورك، اضغط بياسة فيها '+l+' وحطها في طرف من السلسلة.';},
+ dominoYou:function(pts){return '<b>دومينو!</b> لعبت آخر بياسة تاعك! الروبوت مازال شاد '+pts+' نقطة، <b>تربح '+pts+' بنط!</b> اضغط مانش جديدة.';},
+ dominoBot:function(pts,tiles){return '<b>دومينو للروبوت.</b> نتا مازال شاد '+pts+' نقطة ('+tiles+')، <b>الروبوت يربح '+pts+' بنط</b>. اضغط مانش جديدة.';},
+ blockedTie:function(p){return '<b>تبلوكي!</b> الطابلة تبلوكات وتعادل، '+p+' نقطة لكل واحد. المانش تتعاود، حتى واحد ما يربح. اضغط مانش جديدة.';},
+ blockedYou:function(yp,bp,pts){return '<b>تبلوكي، الطابلة تبلوكات!</b> يدك: '+yp+' نقطة، يد الروبوت: '+bp+' نقطة. اليد الخفيفة تربح: <b>تربح '+pts+' بنط!</b> اضغط مانش جديدة.';},
+ blockedBot:function(yp,bp,pts){return '<b>تبلوكي، الطابلة تبلوكات!</b> يدك: '+yp+' نقطة، يد الروبوت: '+bp+' نقطة. الروبوت كان أخف، <b>يربح '+pts+' بنط</b>. البياسات الثقيلة توجع كي تتبلوكي! اضغط مانش جديدة.';},
+ matchYou:function(){return '<br><b>ربحت الماتش، وصلت 100 بنط!</b> القهوة على الخاسر: القهوة على الروبوت. النتيجة تصفّرات، ابدا مانش جديدة باش تلعب من جديد.';},
+ matchBot:function(){return '<br><b>الروبوت وصل 100 بنط وربح الماتش.</b> القهوة عليك هاذ المرة. النتيجة تصفّرات، مانش جديدة تبدا ماتش جديد.';},
+ tWelcome:function(){return 'مرحبا بيك في طابلة الفرق. اضغط <b>مانش جديدة</b>، 7 بياسات لكل واحد، ما كاش سوق. نتا و<b>شريكي</b> (الشريك تاعك، قبالك) تلعبو ضد الخصمين. أول فريق يوصل 100 بنط يربح.';},
+ tIdle:function(){return 'اضغط مانش جديدة باش تتفرق البياسات.';},
+ tTurnYou:function(){return 'دورك';},
+ tTurnName:function(name){return ''+name+' راه يلعب…';},
+ name:function(i){return ['نتا','الخصم تاع اليسار','شريكي (الشريك تاعك)','الخصم تاع اليمين'][i];},
+ nameYou:function(){return 'نتا';},
+ tRoundStart:function(openerName,isYou,first){return '<b>خلّط و فرّق!</b> الـ28 بياسة تفرقو كامل، ما كاش سوق. '+(isYou?'<b>نتا تفتح</b>، اضغط أي بياسة باش تحطها.':openerName+' يفتح المانش.')+(first?' أعلى دوبل يفتح أول مانش؛ ممبعد رابح المانش هو اللي يفتح.':'');},
+ tPlayed:function(name,tile,side,isYou){return (isYou?'نتا':''+name)+' لعب ['+tile[0]+'|'+tile[1]+'] في '+(side==='L'?'اليسار':'اليمين')+'.';},
+ tPass:function(name,isYou,l,r){return (isYou?'نتا':''+name)+' ما يقدرش يلعب و<b>يفوّت (يباص)</b>، ما عندوش لا '+l+' لا '+r+' في يدو. تفكرها!';},
+ tYourHintPlay:function(){return ' اضغط بياسة، وممبعد اضغط طرف من السلسلة.';},
+ tYourHintPass:function(l,r){return ' ما عندك لا '+l+' لا '+r+'، اضغط <b>فوّت</b>.';},
+ tDomino:function(name,isYou,pts){return '<b>دومينو من عند '+(isYou?'ك':name)+'!</b> '+(isYou?'فريقك':'فريقهم')+' يربح النقاط اللي في يدي الخصمين الزوج: <b>'+pts+' بنط</b>. اضغط مانش جديدة.';},
+ tBlockedTie:function(us,them){return '<b>تبلوكي!</b> حتى واحد ما يقدر يتحرك. نقاط الفرق: نتا '+us+'، هوما '+them+'. <b>تعادل</b>، حتى واحد ما يربح. اضغط مانش جديدة.';},
+ tBlockedUs:function(us,them,pts){return '<b>تبلوكي!</b> حتى واحد ما يقدر يتحرك. نقاط الفرق: نتا '+us+'، هوما '+them+'. فريقك أخف: <b>تربح '+pts+' بنط!</b> اضغط مانش جديدة.';},
+ tBlockedThem:function(us,them,pts){return '<b>تبلوكي!</b> حتى واحد ما يقدر يتحرك. نقاط الفرق: نتا '+us+'، هوما '+them+'. هوما كانو أخف: <b>يربحو '+pts+' بنط</b>. اضغط مانش جديدة.';},
+ tMatchUs:function(){return '<br><b>فريقك وصل 100 بنط، ربحتو الماتش!</b> القهوة على الخاسر: القهوة على الخصوم. النتيجة تصفّرات.';},
+ tMatchThem:function(){return '<br><b>الخصوم وصلو 100 بنط وربحو الماتش.</b> القهوة على فريقك هاذ المرة. النتيجة تصفّرات.';},
+ bDominoYou:function(){return 'دومينو! ربحت المانش';},
+ bDominoBot:function(){return 'دومينو، الروبوت ربح المانش';},
+ bBlockYou:function(){return 'تبلوكي! ربحت المانش المبلوكية';},
+ bBlockBot:function(){return 'تبلوكي، الروبوت ربح المانش';},
+ bTie:function(){return 'تبلوكي، تعادل، حتى واحد ما يربح';},
+ bMatchYou:function(){return 'ربحت الماتش، وصلت لـ100 بنط!';},
+ bMatchBot:function(){return 'خلاص الماتش، الروبوت وصل لـ100 بنط';},
+ bCoffee:function(){return 'القهوة على الخاسر!';},
+ bPts:function(n){return '+'+n+' بنط';},
+ bDominoUs:function(){return 'دومينو! فريقك ربح المانش';},
+ bDominoThem:function(){return 'دومينو، الخصوم ربحو المانش';},
+ bBlockUs:function(){return 'تبلوكي! فريقك ربح المانش المبلوكية';},
+ bBlockThem:function(){return 'تبلوكي، الخصوم ربحو المانش';},
+ bMatchUs:function(){return 'ربحتو الماتش، فريقك وصل لـ100 بنط!';},
+ bMatchThem:function(){return 'خلاص الماتش، الخصوم وصلو لـ100 بنط';},
+ calcTie:function(a){return '<b>تعادل، '+a+' نقطة لكل واحد.</b> تبلوكي بيدين متعادلين: أغلب القهاوي يعاودو المانش ولا يقسموها. حتى واحد ما يربح.';},
+ calcYou:function(a,b){return '<b>تربح التبلوكي!</b> نقاطك '+a+' يغلبو نقاطهم '+b+'. تربح '+b+' − '+a+' = <b>'+(b-a)+' بنط</b>.';},
+ calcOpp:function(a,b){return '<b>الخصم يربح التبلوكي.</b> نقاطهم '+b+' يغلبو نقاطك '+a+'. يربح '+a+' − '+b+' = <b>'+(a-b)+' بنط</b>. الدرس: رمي البياسات الثقيلة قبل التبلوكي.';},
+ quizPerfect:function(c,n){return '<b>'+c+'/'+n+', واجد للقهوة!</b> تعرف تبلوكي وتحفر والبنط كيما زبون دائم. يلا، قلب على طابلة.';},
+ quizGood:function(c,n){return '<b>'+c+'/'+n+', قريب توصل.</b> عاود اقرا كروت الكلمات، العب ماتش الفوق، وعاود الامتحان في راسك في القهوة.';},
+ quizStart:function(c,n){return '<b>'+c+'/'+n+', بداية مليحة.</b> ارجع لكروت الكلمات وأقسام سير المانش، وممبعد العب مانش: لوغ اللعبة يعلمك وانت تلعب.';},
+ quizCorrect:function(){return 'صحيح! ';},
+ quizWrong:function(){return 'ماشي تمام. ';}
 }
-$('joinBtn').onclick = () => {
-  const code = $('joinCode').value.trim().toUpperCase();
-  if (code.length !== 4) { $('lobbyErr').textContent = 'الكود لازم يكون 4 حروف'; return; }
-  const name = myName();
-  connect(() => send({ type: 'join', code: code, name: name }));
+};
+</script>
+
+<script>
+/* ================= Darija (Algerian Arabic) static texts ================= */
+I18N.dz={
+ 'nav.play':'العب','nav.basics':'الأساسيات','nav.modes':'2 لاعبين / 4 لاعبين','nav.flow':'كيفاش تدور المانش','nav.scoring':'الحساب وتبلوكي','nav.vocab':'كلمات الدارجة','nav.strategy':'الستراتيجية','nav.quiz':'الكويز',
+ 'hero.kicker':'الدومينو على طريقة قهاوي الجزائر',
+ 'hero.title':'العب الدومينو <em>على الطريقة الجزائرية</em>',
+ 'hero.lead':'لعبة الدوبل سيس تاع القهاوي: ماتش فردي ضد الروبوت مع الحفير في السوق (<span class="ar">تحفر</span>)، ولا 2 ضد 2 مع شريك روبوت. بلوكي الطابلة (<span class="ar">تبلوكي</span>)، عدّ البنط (<span class="ar">البنط</span>)، والأول لـ100 يربح.',
+ 'hero.chip1':'بياسة، طاقم الدوبل سيس','hero.chip2':'بياسات لكل واحد في البداية','hero.chip3':'لاعبين في الفردي ·','hero.chip4':'لاعبين في فرق تاع 2','hero.chip5':'الماتش حتى','hero.chip6':'بنط',
+ 'hero.cta1':'العب دروك','hero.cta2':'تعلّم الكلمات',
+ 'hero.figcap':'القسم الحقيقي: طابلة قهوة، سلسلة بياسات، وصحاب ما يخليو حتى غلطة تفوت في السكات.',
+ 'play.title':'العب، ماتشات كاملة، قوانين جزائرية حقيقية',
+ 'play.sub':'زوج صيغ كاملة، الحساب حتى 100 بنط. في <strong>الفردي</strong> تحفر في السوق تاع 14 بياسة كي تتبلوكي. في <strong>الفرق</strong> الـ28 بياسة تتفرق كاملة، ما كاش سوق، تفوّت، وكل تفويتة تقول للطابلة واش ما عندكش. اضغط على بياسة باش تخيرها، وممبعد اضغط على طرف السلسلة باش تحطها تما.',
+ 'play.tabDuel':'فردي، 2 لاعبين ضد الروبوت','play.tabTeams':'فرق، 2 ضد 2 مع شريك روبوت',
+ 'on.bot':'ضد الروبوت','on.online':'أونلاين مع صحابك','on.namePh':'اسمك','on.create':'اصنع غرفة','on.codePh':'كود الغرفة','on.join':'ادخل','on.room':'الغرفة','on.leave':'اخرج','on.waiting':'نستنى اللاعبين','on.players':'لاعبين','on.yourTurn':'دورك','on.turnOf':'الدور: ','on.badCode':'الكود لازم يكون 4 حروف','on.notFound':'الغرفة ما كايناش','on.full':'الغرفة عامرة','on.off':'انقطع الاتصال، عاود حدّث الصفحة','on.sendCode':'ابعت الكود لصحابك','on.nextRound':'المانش الجاية تبدا وحدها',
+ 'duel.title':'طابلة القهوة، الفردي','duel.you':'نتا','duel.bot':'الروبوت','duel.souk':'السوق',
+ 'lbl.bent':'بنط','lbl.target':'الهدف','lbl.hidden':'بياسات مخبية','lbl.sideQ':'هذي البياسة تصلح في الجهتين، العبها:','lbl.left':'في اليسار','lbl.right':'في اليمين ','lbl.cancel':'إلغاء',
+ 'duel.botHand':'يد الروبوت','duel.yourHand':'يدك، اضغط بياسة، وممبعد اضغط طرف من السلسلة',
+ 'duel.new':'مانش جديدة، خلّط و فرّق!','duel.dig':'احفر، احفر في السوق',
+ 'duel.teach':'<strong>واش يعلمك الروبوت:</strong> شوف اللوغ، كل مرة يحفر الروبوت، يقولك على واش الرقم اللي ما عندوش. هذي هي المعلومة اللي اللاعبين الحقيقيين يحفظوها. وكي تتبلوكي الطابلة، اللوغ يناديها باسمها: <em>تبلوكي</em>.',
+ 'teams.title':'طابلة الصحاب، 2 ضد 2','teams.us':'فريقك','teams.them':'الخصوم',
+ 'teams.partner':'شريكي، الشريك تاعك','teams.oppL':'خصم','teams.oppR':'خصم',
+ 'teams.yourHand':'يدك، كي يجي دورك، اضغط بياسة، وممبعد اضغط طرف من السلسلة',
+ 'teams.new':'مانش جديدة، خلّط و فرّق!','teams.pass':'فوّت، يباصي',
+ 'teams.note':'<strong>العب لشريكك:</strong> شريكك يقعد قبالك. كي يفوّت على رقم، ما تفتحش هذاك الرقم في جهتو أبدا، واعطيه للخصوم. اللوغ يحكي كل تفويتة باش تتعلم تقرا الطابلة كيما زبون دائم في القهوة.',
+ 'basics.title':'الأساسيات في 30 ثانية',
+ 'basics.sub':'قانون واحد يسير اللعبة كاملة: <strong>البياسة تتحط غير بجنب طرف عندو نفس الرقم.</strong> كلش آخر، الحفير، التبلوكي، والعياط، يخرج من هنا.',
+ 'basics.c1t':'الطاقم','basics.c1p':'الطاقم العادي فيه <strong>28 بياسة</strong>، من الدوبل بلان [0|0] حتى الدوبل سيس [6|6]. كل نص فيه من 0 حتى 6 نقاط. الجهة الفارغة يتقالها <strong>البلان</strong> (<span class="ar">البلان</span>)، ما تسوى والو، ومفيدة بزاف بالحيلة.',
+ 'basics.c2t':'السلسلة','basics.c2p':'البياسات يتحطو في سلسلة طويلة وحدة على الطابلة. دايما كاين <strong>زوج أطراف مفتوحة</strong>. تلعب في الطرف اليسار ولا اليمين، البياسة تاعك لازم تطابق رقم هذاك الطرف. الدوبل يتحط بالعرض.',
+ 'basics.c3t':'الهدف','basics.c3p':'كون الأول اللي <strong>يلعب بياساتو كامل</strong>، ولا، كي تتبلوكي الطابلة، خليك شاد <strong>أقل عدد نقاط</strong>. تربح النقاط اللي بقاو في يدين الآخرين. الأول اللي يوصل 100 نقطة يربح الماتش.',
+ 'demo.title':'كيفاش تقرا بياسة، جرّب',
+ 'demo.p':'هذا هو <strong>الدوبل سيس</strong> الشهير، الدوش سيس (<span class="ar">دوش سيس</span>). اللي عندو هو اللي يفتح أول مانش عادة. تحتو، [6|3]: تصلح في طرف 6 (بجهة الـ6 تاعها) ولا في طرف 3 (تتقلب).',
+ 'demo.note':'[6|6] الدوش سيس، يتحط بالعرض، وممبعد [6|3] يطابق الـ6 تاعو.',
+ 'demo.ends':'الأطراف المفتوحة: <span class="end-label">6 في اليسار</span> · <span class="end-label">3 في اليمين</span>، بياسة فيها 6 تصلح في اليسار، وبياسة فيها 3 تصلح في اليمين.',
+ 'modes.title':'زوج طرق باش تقعد في الطابلة',
+ 'modes.sub':'الدومينو الجزائري يعيش في زوج صيغ، الزوج يتلعبو الفوق. الفردي حساب صافي؛ لعبة الـ4 لاعبين رياضة جماعية وين قراءة شريكك مهمة قد بياساتك. قوانين الدار تتبدل شوية من قهوة لقهوة، اتفقوا عليها قبل أول تخليطة.',
+ 'modes.tabDuel':'2 لاعبين، الفردي','modes.tabTeams':'4 لاعبين، فرق تاع 2','modes.tabTrio':'3 لاعبين، تاع الصحاب',
+ 'modes.duelSetupT':'التحضير، الفردي',
+ 'modes.duelSetup':'• البياسات مقلوبة، يتخلطو على الطابلة (<em>يخلّط</em>).',
+ 'modes.duelSetup2':'• كل لاعب يجبد <strong>7 بياسات</strong>.',
+ 'modes.duelSetup3':'• الـ<strong>14 بياسة</strong> الآخرين يبقاو مقلوبين في كومة، هذاك هو <strong>السوق</strong> (<span class="ar">السوق</span>)، ويتقالو ثاني الطالون. هذي الكومة هي قلب اللعبة الفردية.',
+ 'modes.duelSetup4':'• أول مانش: اللي عندو الدوبل سيس يفتح. ممبعد، رابح المانش اللي فاتت هو اللي يفتح.',
+ 'modes.duelHowT':'كيفاش تتلعب',
+ 'modes.duelHow':'• ما عندكش بياسة تطابق؟ <strong>تحفر (<span class="ar">تحفر</span>)</strong>: اجبد من السوق بياسة ببياسة حتى تلقى وحدة تصلح، ولا يخلص السوق.',
+ 'modes.duelHow2':'• السوق خلص ومازال ما تصلح حتى وحدة؟ تفوّت (<em>يباص / يفوّت</em>).',
+ 'modes.duelHow3':'• على خاطر نص الطاقم مخبي في السوق، الفردي لعبة صبر وذاكرة: عدّ واش الأرقام اللي خرجو.',
+ 'modes.teamsSetupT':'التحضير، فرق تاع 2',
+ 'modes.teamsSetup':'• الشركاء يقعدو <strong>قبالة بعضاهم</strong>؛ الخصوم في الجوانب. الدور يدور على الطابلة.',
+ 'modes.teamsSetup2':'• كل لاعب ياخذ <strong>7 بياسات، وهوما الـ28 كامل</strong>. ما كاش <strong>سوق، ما كاش حفير</strong>.',
+ 'modes.teamsSetup3':'• الدوبل سيس يفتح أول مانش؛ الفريق الرابح يفتح اللي بعدها.',
+ 'modes.teamsSetup4':'• الحساب يتحسب <strong>لكل فريق</strong>: نقاط شريكك اللي بقاو يتحسبو عليكم الزوج.',
+ 'modes.teamsHowT':'كيفاش تتلعب',
+ 'modes.teamsHow':'• ما تقدرش تلعب؟ ببساطة <strong>تفوّت</strong>، وكل واحد في الطابلة يتعلم حاجة على يدك. التفويت معلومة.',
+ 'modes.teamsHow2':'• الفن هو تلعب <strong>لشريكك</strong> (<em>شريكي</em>، <span class="ar">شريكي</span>): افتح الرقم اللي يحتاجو، بلوكي الرقم اللي الخصم اللي بجنبك يستنى فيه، وما تخليش شريكك وحدو.',
+ 'modes.teamsHow3':'• هدرة الطابلة جزء من اللعبة، بصح تسمية بياساتك بصوت عالي غش، حتى في قهوة تاع صحاب.',
+ 'modes.trioSetupT':'التحضير، 3 لاعبين',
+ 'modes.trioSetup':'• كل لاعب يجبد <strong>7 بياسات</strong>؛ والـ<strong>7 اللي بقاو يكونو سوق صغير</strong> تحفر منو.',
+ 'modes.trioSetup2':'• كل واحد يلعب لروحو، ما كاش شركاء، ما كاش رحمة.',
+ 'modes.trioHowT':'كيفاش تتلعب',
+ 'modes.trioHow':'• نفس قانون الحفير تاع الفردي: اجبد حتى تقدر تلعب.',
+ 'modes.trioHow2':'• هي صيغة "صاحبنا تعطل"، تسخينة مليحة قبل ما تبدا لعبة الـ4 الحقيقية.',
+ 'modes.callout':'<strong>قبل أي ماتش، الجزائريين يتفقو على ثلاثة حوايج:</strong> النتيجة المستهدفة (عادة <strong>100</strong>، وأحيانا 150 لأمسية طويلة)، شكون يخلط، وإذا الخاسر يخلص القهاوي. هذي الأخيرة ما هي مكتوبة في حتى قانون، وهي الأكثر تطبيقا بصرامة.',
+ 'flow.title':'كيفاش تدور المانش، خطوة بخطوة',
+ 'flow.sub':'مانش وحدة (<em>مانش</em>، <span class="ar">مانش</span>) تدوم بضعة دقائق. الماتش سلسلة مانشات حتى لاعب ولا فريق يوصل للهدف.',
+ 'flow.s1t':'خلّط وفرّق','flow.s1p':'البياسات مقلوبة، كل واحد يعاون يخلط بيدين مسطحة (دوّارة القهوة). فرّق 7 لكل واحد. خبي بياساتك، وقفهم قدامك.',
+ 'flow.s2t':'اللي يفتح','flow.s2p':'أول مانش: الدوبل سيس يبدا، يتحط في الوسط. المانشات الجاية: رابح المانش اللي فاتت يلعب أي بياسة الأول. اللي يفتح يخير الرقم اللي السلسلة تبدا منو، أفضلية حقيقية.',
+ 'flow.s3t':'بالدور طابقوا الأطراف','flow.s3p':'في دورك، حط بياسة تطابق الطرف اليسار ولا اليمين المفتوح. تخبطها بخبطة مرضية اختياري بصح مشجع ثقافيا.',
+ 'flow.s4t':'تبلوكيت؟ احفر ولا فوّت','flow.s4p':'كي يكون السوق (2 ولا 3 لاعبين): اجبد بياسة ببياسة حتى تقدر تلعب. عند 4 لاعبين ما كاش سوق، تفوّت، والطابلة تلاحظ واش ما عندكش.',
+ 'flow.s5t':'المانش تكمل، بزوج طرق','flow.s5p':'يا إما واحد يلعب آخر بياسة تاعو ويعيط <strong>"دومينو!"</strong>، يا إما السلسلة تتبلوكي كامل، <strong>تبلوكي (<span class="ar">تبلوكي</span>)</strong>، وما يقدر حتى واحد يتحرك. ممبعد كل واحد يعد.',
+ 'flow.s6t':'عدّ البنط','flow.s6p':'الرابح يربح النقاط اللي بقاو في يدين الخاسرين. اكتبهم (طرف ورقة وقلم مستعار هو اللوحة التقليدية تاع النتيجة)، خلّط، وكمل حتى واحد يوصل 100.',
+ 'scoring.title':'الحساب، والتبلوكي الشهير',
+ 'scoring.sub':'<strong>البنط</strong> (<span class="ar">البنط</span>، من الفرنسية <em>point</em>) هو النتيجة نفسها. كل نقطة تبقى في يد خاسر تولي بنط للرابح.',
+ 'scoring.e1t':'النهاية 1، "دومينو!"',
+ 'scoring.e1p':'لعبت آخر بياسة تاعك. تربح <strong>كامل النقاط اللي بقاو في يدي كل خصم</strong> (في الفرق: في يدي الخصمين الزوج). نظيفة، بصوت عالي، وتستاهل جولة تعليقات من الطابلة كاملة.',
+ 'scoring.e1ex':'<em>مثال:</em> الخصوم شادين [6|3] و[5|5] ← 9 + 10 = <strong>19 بنط</strong> ليك.',
+ 'scoring.e2t':'النهاية 2، تبلوكي','scoring.e2t2':'(مبلوكية)',
+ 'scoring.e2p':'الطرفين الزوج يبينو أرقام ما عند حتى واحد. اللعبة <strong>تبلوكات</strong>. كل واحد يعد النقاط في يدو: <strong>المجموع الأصغر يربح المانش</strong> ويربح الفرق، نقاط الآخرين ناقص نقاطو. تعادل في المجاميع؟ المانش عادة تتعاود ولا تتقسم، على حساب قانون الدار.',
+ 'scoring.e2ex':'<em>مثال:</em> نتا شاد 8 نقاط، والخصم تاعك شاد 21 ← تربح 21 − 8 = <strong>13 بنط</strong>.',
+ 'calc.title':'حاسبة التبلوكي، شكون يربح هاذ التبلوكي؟',
+ 'calc.sub':'دخّل النقاط اللي بقاو في كل يد كي تتبلوكي الطابلة، وشوف شكون يدي المانش وشحال بنط يربح. تصلح للفردي؛ للفرق، اجمع نقاط الشريكين الزوج قبل.',
+ 'calc.labelA':'نقاطك (ولا فريقك)','calc.labelB':'نقاط الخصم (ولا فريقهم)',
+ 'vocab.title':'كلمات الدارجة، كلمات الطابلة',
+ 'vocab.sub':'كلمات طابلة الدومينو الجزائري بالدارجة. تعلّم هاذو وتولي تتبع أي ماتش، وتبان كيما عندك سنين تلعب. اضغط على صنف ولا قلب.',
+ 'vocab.searchPh':'قلب على كلمة… جرّب: بلوك، حفر، بنط، دوبل',
+ 'vocab.fAll':'الكل','vocab.fActions':'الأفعال','vocab.fTiles':'البياسات والطابلة','vocab.fScore':'الحساب والنهايات','vocab.fPeople':'الناس والهدرة',
+ 'vocab.empty':'ما كاش كلمة تطابق، جرّب "حفر"، "بنط" ولا "دوش".',
+ 'strat.title':'الستراتيجية، كيفاش يربحو لاعبين القهوة القدام','strat.sub':'المبتدئين يلعبو البياسة اللي تصلح. الرابحين يلعبو البياسة اللي توجع.',
+ 'strat.c1t':'عدّ واش خرج','strat.c1p':'كل رقم من 0 حتى 6 يبان في <strong>7 بياسات</strong> بالضبط. تبعهم. إذا ستة 5 راهم على الطابلة ونتا شاد السابعة، الـ5 <em>تاعك</em>، العبو وقت ما تحب حركة مضمونة.',
+ 'strat.c2t':'أجبرهم يحفرو','strat.c2p':'في الفردي، كي الخصم تاعك يحفر (<em>تحفر</em>)، لاحظ واش الطرف اللي خلاه يحفر: هذاك رقم ما عندوش. اعطيه هذاك الرقم مرة على مرة. كل بياسة يجبدها تولي بنط مستقبلي ليك.',
+ 'strat.c3t':'بلوكي بالقصد','strat.c3p':'إذا يدك خفيفة (نقاط قليلة)، توجيه اللعبة لـ<strong>تبلوكي</strong> ربح، ماشي صدفة. ادفع الطرفين الزوج نحو أرقام تخلصت على الطابلة.',
+ 'strat.c4t':'رمي البياسات الثقيلة بكري','strat.c4p':'[6|6]، [6|5]، [5|5] هوما 12 و11 و10 نقاط خطر صافي إذا تبلوكات اللعبة. العب البياسات الثقيلة وانت تقدر، إلا إذا الدوبل هو الخروج المضمون تاعك ممبعد.',
+ 'strat.c5t':'عند 4: العب لشريكك','strat.c5p':'كي شريكك يفوّت، التفويتة تقولك على رقم ناقص: <strong>ما تفتحش هذاك الرقم في جهتو أبدا</strong>، وافتحو ضد الخصم اللي سبب التفويتة. شوف كل تفويتة؛ هوما يرسمو يدين كل واحد.',
+ 'strat.c6t':'خلي بياسة هروب وحدة','strat.c6p':'قبل ما تبلوكي ولا تسكر، تحقق: إذا الأطراف ولاو X وY، مازال نتحرك؟ المحترفين دايما يخليو بياسة تغطي الطرف اللي راح يخلقوه. تبلوكي روحك هي التبلوكي الكلاسيكية تاع المبتدئين، عليك نتا.',
+ 'quiz.title':'الامتحان الأخير، واجد للقهوة؟','quiz.sub':'خمسة أسئلة. جاوبهم صح وتقدر تقعد في أي طابلة في الجزائر بلا خوف.',
+ 'gloss.sayit':'قولها:','cat.actions':'الأفعال','cat.tiles':'البياسات والطابلة','cat.score':'الحساب والنهايات','cat.people':'الناس والهدرة'
 };
 
-function handle(m) {
-  if (m.type === 'error') {
-    $('lobbyErr').textContent = m.msg;
-    $('gameErr').textContent = m.msg;
-    setTimeout(() => { $('gameErr').textContent = ''; }, 2500);
-    return;
-  }
-  if (m.type === 'created' || m.type === 'joined') {
-    mySeat = m.seat; myMode = m.mode;
-    $('lobby').classList.add('hidden');
-    $('waiting').classList.remove('hidden');
-    $('roomCode').textContent = m.code;
-    return;
-  }
-  if (m.type === 'state') render(m);
+/* ================= Language switching ================= */
+function setLang(l){
+  LANG=l;
+  var html=document.documentElement;
+  html.lang=(l==='dz')?'ar':'en';
+  html.dir=(l==='dz')?'rtl':'ltr';
+  document.getElementById('langEn').classList.toggle('active',l==='en');
+  document.getElementById('langDz').classList.toggle('active',l==='dz');
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.innerHTML=t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ el.placeholder=t(el.dataset.i18nPh); });
+  renderDemo();
+  renderGloss();
+  calc();
+  buildQuiz();
+  renderGame();
+  renderTeams();
+  if(!G.active) glog(msg('welcome')());
+  if(!T.active) tlog(msg('tWelcome')());
 }
+document.getElementById('langEn').addEventListener('click',function(){ setLang('en'); });
+document.getElementById('langDz').addEventListener('click',function(){ setLang('dz'); });
+</script>
 
-function render(s) {
-  lastState = s;
-  if (!s.started) {
-    $('waiting').classList.remove('hidden');
-    $('game').classList.add('hidden');
-    const joined = s.names.filter(Boolean).length;
-    const need = s.mode === 'duel' ? 2 : 4;
-    $('waitMsg').textContent = 'اللاعبين: ' + joined + ' / ' + need;
-    return;
-  }
-  $('waiting').classList.add('hidden');
-  $('game').classList.remove('hidden');
-
-  if (s.mode === 'duel') {
-    $('scores').textContent = (s.names[0] || '') + ' ' + s.scores[0] + ' : ' + s.scores[1] + ' ' + (s.names[1] || '');
-  } else {
-    $('scores').textContent = 'فريقك ' + s.scores[mySeat % 2] + ' : ' + s.scores[1 - (mySeat % 2)] + ' الفريق الثاني';
-  }
-
-  const pl = $('players'); pl.innerHTML = '';
-  s.names.forEach((n, i) => {
-    const d = document.createElement('div');
-    d.className = 'p' + (s.turn === i ? ' turn' : '');
-    d.innerHTML = '<span class="nm">' + (n || '...') + (i === mySeat ? ' (انت)' : '') + '</span><br>' +
-      'البياسات: ' + (s.counts[i] ?? 0) + (s.connected[i] ? '' : ' <span class="off">منقطع</span>');
-    pl.appendChild(d);
-  });
-
-  const ch = $('chain'); ch.innerHTML = '';
-  s.chain.forEach(t => ch.appendChild(tileEl(t, t[0] === t[1])));
-
-  const hd = $('hand'); hd.innerHTML = '';
-  s.hand.forEach((t, i) => {
-    const el = tileEl(t, false);
-    if (selected === i) el.classList.add('sel');
-    el.onclick = () => { selected = (selected === i ? null : i); render(s); };
-    hd.appendChild(el);
-  });
-
-  const myTurn = s.turn === mySeat;
-  $('turnMsg').textContent = myTurn ? 'دورك، العب' : 'دور ' + (s.names[s.turn] || '');
-  $('playL').disabled = !(myTurn && selected !== null);
-  $('playR').disabled = !(myTurn && selected !== null);
-  $('digBtn').classList.toggle('hidden', !(myTurn && s.mode === 'duel' && !s.canPlay && s.souk > 0));
-  $('passBtn').classList.toggle('hidden', !(myTurn && !s.canPlay && (s.mode === 'teams' || s.souk === 0)));
-
-  $('log').innerHTML = s.log.map(l => l.replace(/seat (\d)/g, (m, n) => s.names[+n] || m)).join('<br>');
-
-  if (s.roundEnd) showBanner(s);
-}
-
-function showBanner(s) {
-  const r = s.roundEnd;
-  let big, small;
-  if (r.winner === -1) {
-    big = 'تبلوكي';
-    small = 'تعادل، ما كاين حتى بنط';
-  } else {
-    const iWon = s.mode === 'duel' ? r.winner === mySeat : (r.winner % 2) === (mySeat % 2);
-    big = r.matchOver ? (iWon ? 'ربحت الماتش!' : 'خسرت الماتش') : (r.blocked ? 'تبلوكي' : 'دومينو!');
-    small = (s.names[r.winner] || '') + ' ربح ' + r.points + ' بنط. النتيجة: ' + r.scores[0] + ' : ' + r.scores[1];
-  }
-  $('bannerBig').textContent = big;
-  $('bannerSmall').textContent = small;
-  $('banner').classList.remove('hidden');
-  setTimeout(() => $('banner').classList.add('hidden'), 3800);
-}
-
-function play(end) {
-  if (selected === null || !lastState) return;
-  send({ type: 'play', tile: lastState.hand[selected], end: end });
-  selected = null;
-}
-$('playL').onclick = () => play('L');
-$('playR').onclick = () => play('R');
-$('digBtn').onclick = () => send({ type: 'dig' });
-$('passBtn').onclick = () => send({ type: 'pass' });
-
-// ---------- the words ----------
-const WORDS = [
-  { w: 'تبلوكي', lat: 'Tblouki', cat: 'الحساب والنهايات',
-    def: 'اللعبة تبلوكات. الطرفين الزوج يبينو أرقام ما عند حتى واحد، المانش تحبس وكل واحد يعد نقاطو. اليد الخفيفة تربح.',
-    say: '"Tbloukat el partie!" يعني اللعبة تبلوكات.' },
-  { w: 'تحفر', lat: 'Tahfer (Ahfer!)', cat: 'الأفعال',
-    def: 'تحفر. كي ما عندكش بياسة تصلح، تجبد من السوق وحدة بوحدة حتى تقدر تلعب. "احفر!" هي الأمر، والعيطة المفضلة تاع الطابلة.',
-    say: '"Ma 3andich… ghir nahfer." يعني ما عنديش، غير نحفر.' },
-  { w: 'البنط', lat: 'El Bent', cat: 'الحساب والنهايات',
-    def: 'النقطة، من الفرنسية "point". هي النتيجة تاعك. كل نقطة تبقى في يد الخاسر تولي بنط للرابح. الأول لـ100 بنط يدي الماتش.',
-    say: '"Chhal el bent?" يعني شحال النتيجة؟' },
-  { w: 'الدوش', lat: 'Ed-Douch', cat: 'البياسات والطابلة',
-    def: 'الدوبل، النصين الزوج كيف كيف، من الفرنسية "double". يتحط بالعرض في السلسلة. الدوش سيس [6|6] هو البياسة الملك اللي يفتح أول مانش.',
-    say: '"3andi ed-douch six!" يعني عندي الدوبل سيس.' },
-  { w: 'البلان', lat: 'El Blanc', cat: 'البياسات والطابلة',
-    def: 'الجهة الفارغة، الـ0 تاع البياسة، من الفرنسية "blanc". تسوى صفر نقطة، وهذا يخلي البياسات المليانة بلان ملاح يتشدو كي التبلوكي يقرب.',
-    say: '"El blanc ma yetsawwalch." يعني البلان ما يتحسبش.' },
-  { w: 'السوق', lat: 'Es-Souk', cat: 'البياسات والطابلة',
-    def: 'كومة البياسات المقلوبة اللي ما تجبدوش. كاين غير عند 2 ولا 3 لاعبين، على خاطر عند 4 الـ28 كامل يتفرقو. هو البلاصة وين تحفر.',
-    say: '"Rouh l\'es-souk!" يعني روح للسوق، احفر.' },
-  { w: 'بياسة', lat: 'Piassa', cat: 'البياسات والطابلة',
-    def: 'بياسة وحدة، من الفرنسية "pièce". تتقال ثاني حجرة.',
-    say: '"Bqatli piassa waheda!" يعني بقاتلي بياسة وحدة.' },
-  { w: 'يخلّط', lat: 'Ykhallet', cat: 'الأفعال',
-    def: 'يخلط، البياسات مقلوبة، يدورو مسطحين على الطابلة من عند كل واحد في نفس الوقت.',
-    say: '"Khallet mlih!" يعني خلّط مليح.' },
-  { w: 'يفرّق', lat: 'Yfarraq', cat: 'الأفعال',
-    def: 'يفرق، يوزع الـ7 بياسات لكل لاعب بعد التخليطة.',
-    say: '"Farraq, nta el akhir." يعني فرّق، نتا الأخير.' },
-  { w: 'يباصي', lat: 'Ypassi / Yfawwet', cat: 'الأفعال',
-    def: 'تفوّت دورك كي ما تقدرش تلعب (الخيار الوحيد عند 4 لاعبين، وين ما كاش سوق). التفويتة تبين رقم ما عندكش.',
-    say: '"Passit… ma 3andi hata wahda." يعني فوت، ما عندي حتى وحدة.' },
-  { w: 'يخبط', lat: 'Yakhbat (Khbat)', cat: 'الأفعال',
-    def: 'يخبط بياسة على الطابلة. مسرح صافي، قد ما الخبطة قوية، قد ما الحركة تبان واثقة.',
-    say: '"Khbat-ha w skhat!" يعني خبطها وسكت.' },
-  { w: 'يبلوكي', lat: 'Yblouki', cat: 'الأفعال',
-    def: 'تبلوكي واحد بالقصد، توجّه الأطراف نحو أرقام خصم معين ما عندوش. الفعل اللي وراء تبلوكي، يستعمل كسلاح.',
-    say: '"Rani nblouki fik." يعني راني نبلوكي فيك نتا بالذات.' },
-  { w: 'دومينو', lat: 'Domino!', cat: 'الحساب والنهايات',
-    def: 'العيطة كي تلعب آخر بياسة تاعك وتربح المانش مباشرة. تربح كل نقطة بقات في يدي الخصوم.',
-    say: '"DOMINO! Safi, khlaset." يعني دومينو، صافي خلصت.' },
-  { w: 'يعدّ', lat: 'Y3add', cat: 'الحساب والنهايات',
-    def: 'يعد، النقاط اللي بقاو في اليدين في آخر المانش، ولا الأرقام اللي خرجو على الطابلة أثناء اللعب.',
-    say: '"3add el bent, ktebhom." يعني عد البنط وكتبهم.' },
-  { w: 'مانش', lat: 'Manche', cat: 'الحساب والنهايات',
-    def: 'جولة وحدة من الماتش، من الفرنسية "manche". الماتش (بارتي) يتكون من مانشات حتى واحد يوصل للنتيجة المستهدفة.',
-    say: '"Manche jdida, khallet!" يعني مانش جديدة، خلّط.' },
-  { w: 'شريكي', lat: 'Shriki', cat: 'الناس والهدرة',
-    def: '"الشريك تاعي"، صاحبك في الفريق في لعبة الـ4، يقعد قبالك. اللعب لشريكك هو فن الـ2 ضد 2 كامل.',
-    say: '"Ana m3a shriki, nta ghir etfarrej." يعني أنا مع شريكي، نتا غير تفرج.' },
-  { w: 'الخصم', lat: 'El Khassm', cat: 'الناس والهدرة',
-    def: 'المنافس. في طابلة تاع صحاب، هو ثاني الشخص اللي راه يخلص القهاوي دروك.',
-    say: '"El khassm hfer zouj marrat." يعني الخصم حفر زوج مرات.' },
-  { w: 'القهوة على الخاسر', lat: 'El qahwa 3la el khasir', cat: 'الناس والهدرة',
-    def: 'الرهان التقليدي، يتفق عليه قبل أول تخليطة وما يتنسى أبدا، أبدا.',
-    say: '"Matensach: el qahwa 3la el khasir." يعني ما تنساش، القهوة على الخاسر.' }
+<script>
+/* ================= Glossary ================= */
+var GLOSS=[
+ {ar:'تبلوكي',tr:'Tblouki',cat:'score',en:'The game is blocked. Both ends show numbers no one holds, so the round stops and everyone counts their pips. The lightest hand wins.',dz:'اللعبة تبلوكات. الطرفين الزوج يبينو أرقام ما عند حتى واحد، المانش تحبس وكل واحد يعد نقاطو. اليد الخفيفة تربح.',ex:'"Tbloukat el partie!"، The game got blocked!'},
+ {ar:'تحفر',tr:'Tahfer (Ahfer!)',cat:'actions',en:'To dig. When you have no tile that fits, you draw from the souk one by one until you can play. "Ahfer!" is the imperative, Dig!, and the table\'s favourite chant.',dz:'تحفر. كي ما عندكش بياسة تصلح، تجبد من السوق وحدة بوحدة حتى تقدر تلعب. "احفر!" هي الأمر، احفر!، والعيطة المفضلة تاع الطابلة.',ex:'"Ma 3andich… ghir nahfer."، I don\'t have it… I\'ll just dig.'},
+ {ar:'البنط',tr:'El Bent',cat:'score',en:'The point(s)، from French "point". Your score. Every pip left in a loser\'s hand becomes bent for the winner. First to 100 bent takes the match.',dz:'النقطة، من الفرنسية "point". هي النتيجة تاعك. كل نقطة تبقى في يد الخاسر تولي بنط للرابح. الأول لـ100 بنط يدي الماتش.',ex:'"Chhal el bent?"، What\'s the score?'},
+ {ar:'الدوش',tr:'Ed-Douch',cat:'tiles',en:'A double، both halves equal, from French "double". Placed crosswise on the chain. Douch six [6|6] is the king tile that opens the first round.',dz:'الدوبل، النصين الزوج كيف كيف، من الفرنسية "double". يتحط بالعرض في السلسلة. الدوش سيس [6|6] هو البياسة الملك اللي يفتح أول مانش.',ex:'"3andi ed-douch six!"، I\'ve got the double-six!'},
+ {ar:'البلان',tr:'El Blanc',cat:'tiles',en:'The blank، the 0 side of a tile, from French "blanc". Worth zero pips, which makes blanc-heavy tiles great to hold when a block is coming.',dz:'الجهة الفارغة، الـ0 تاع البياسة، من الفرنسية "blanc". تسوى صفر نقطة، وهذا يخلي البياسات المليانة بلان ملاح يتشدو كي التبلوكي يقرب.',ex:'"El blanc ma yetsawwalch."، The blank never counts.'},
+ {ar:'السوق',tr:'Es-Souk',cat:'tiles',en:'"The market"، the face-down pile of undrawn tiles (the boneyard/talon). Only exists at 2 or 3 players, since at 4 all 28 tiles are dealt. It\'s where you dig.',dz:'كومة البياسات المقلوبة اللي ما تجبدوش (البونيار/الطالون). كاين غير عند 2 ولا 3 لاعبين، على خاطر عند 4 الـ28 كامل يتفرقو. هو البلاصة وين تحفر.',ex:'"Rouh l\'es-souk!"، Go to the market! (i.e. dig)'},
+ {ar:'بياسة',tr:'Piassa',cat:'tiles',en:'One tile / piece, from French "pièce". Also called hajra (حجرة, "stone").',dz:'بياسة وحدة، من الفرنسية "pièce". تتقال ثاني حجرة.',ex:'"Bqatli piassa waheda!"، I\'ve got one tile left!'},
+ {ar:'يخلّط',tr:'Ykhallet',cat:'actions',en:'To shuffle، tiles face down, swirled flat on the table by everyone at once.',dz:'يخلط، البياسات مقلوبة، يدورو مسطحين على الطابلة من عند كل واحد في نفس الوقت.',ex:'"Khallet mlih!"، Shuffle properly!'},
+ {ar:'يفرّق',tr:'Yfarraq',cat:'actions',en:'To deal، hand out the 7 tiles to each player after the shuffle.',dz:'يفرق، يوزع الـ7 بياسات لكل لاعب بعد التخليطة.',ex:'"Farraq, nta el akhir."، Deal, you\'re last.'},
+ {ar:'يباصي',tr:'Ypassi / Yfawwet',cat:'actions',en:'To pass your turn when you cannot play (the only option at 4 players, where there is no souk). A pass reveals a number you don\'t have.',dz:'تفوّت دورك كي ما تقدرش تلعب (الخيار الوحيد عند 4 لاعبين، وين ما كاش سوق). التفويتة تبين رقم ما عندكش.',ex:'"Passit… ma 3andi hata wahda."، I passed… I have none.'},
+ {ar:'يخبط',tr:'Yakhbat (Khbat)',cat:'actions',en:'To slam a tile onto the table. Pure theatre, the louder the khbat, the more confident the move is supposed to look.',dz:'يخبط بياسة على الطابلة. مسرح صافي، قد ما الخبطة قوية، قد ما الحركة تبان واثقة.',ex:'"Khbat-ha w skhat!"، He slammed it and went quiet!'},
+ {ar:'يبلوكي',tr:'Yblouki',cat:'actions',en:'To block someone on purpose, steering the ends toward numbers a specific opponent doesn\'t hold. The verb behind tblouki, used as a weapon.',dz:'تبلوكي واحد بالقصد، توجّه الأطراف نحو أرقام خصم معين ما عندوش. الفعل اللي وراء تبلوكي، يستعمل كسلاح.',ex:'"Rani nblouki fik."، I\'m blocking you, specifically.'},
+ {ar:'دومينو',tr:'Domino!',cat:'score',en:'The shout when you play your very last tile and win the round outright. You score every pip left in the opponents\' hands.',dz:'العيطة كي تلعب آخر بياسة تاعك وتربح المانش مباشرة. تربح كل نقطة بقات في يدي الخصوم.',ex:'"DOMINO! Safi, khlaset."، Domino! That\'s it, finished.'},
+ {ar:'يعدّ',tr:'Y3add',cat:'score',en:'To count، the pips left in hands at the end of a round, or the numbers already out on the table during play.',dz:'يعد، النقاط اللي بقاو في اليدين في آخر المانش، ولا الأرقام اللي خرجو على الطابلة أثناء اللعب.',ex:'"3add el bent, ktebhom."، Count the points, write them down.'},
+ {ar:'مانش',tr:'Manche',cat:'score',en:'One round of the match, from French "manche". A match (partie) is made of manches until someone reaches the target score.',dz:'جولة وحدة من الماتش، من الفرنسية "manche". الماتش (بارتي) يتكون من مانشات حتى واحد يوصل للنتيجة المستهدفة.',ex:'"Manche jdida، khallet!"، New round، shuffle!'},
+ {ar:'شريكي',tr:'Shriki',cat:'people',en:'"My partner"، your teammate in the 4-player game, sitting across from you. Playing for shrikek is the whole art of 2v2.',dz:'"الشريك تاعي"، صاحبك في الفريق في لعبة الـ4، يقعد قبالك. اللعب لشريكك هو فن الـ2 ضد 2 كامل.',ex:'"Ana m3a shriki, nta ghir etfarrej."، I\'m with my partner, you just watch.'},
+ {ar:'الخصم',tr:'El Khassm',cat:'people',en:'The opponent. At a friendly table, also the person currently paying for the coffees.',dz:'المنافس. في طابلة تاع صحاب، هو ثاني الشخص اللي راه يخلص القهاوي دروك.',ex:'"El khassm hfer zouj marrat."، The opponent dug twice.'},
+ {ar:'القهوة على الخاسر',tr:'El qahwa 3la el khasir',cat:'people',en:'"Coffee is on the loser", the traditional stakes, agreed before the first shuffle and never, ever forgotten.',dz:'الرهان التقليدي، يتفق عليه قبل أول تخليطة وما يتنسى أبدا، أبدا.',ex:'"Matensach: el qahwa 3la el khasir."، Don\'t forget: coffee\'s on the loser.'}
 ];
-
-const CATS = ['الكل', 'الأفعال', 'البياسات والطابلة', 'الحساب والنهايات', 'الناس والهدرة'];
-let activeCat = 'الكل';
-
-function drawChips() {
-  const box = $('wordChips'); box.innerHTML = '';
-  CATS.forEach(c => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (c === activeCat ? ' on' : '');
-    b.textContent = c;
-    b.onclick = () => { activeCat = c; drawChips(); drawWords(); };
-    box.appendChild(b);
+var glossGrid=document.getElementById('glossGrid');
+var activeCat='all';
+function renderGloss(){
+  if(!glossGrid) return;
+  var q=(document.getElementById('glossSearch').value||'').toLowerCase().trim();
+  glossGrid.innerHTML='';
+  var shown=0;
+  GLOSS.forEach(function(g){
+    if(activeCat!=='all'&&g.cat!==activeCat) return;
+    var hay=(g.tr+' '+g.en+' '+g.dz+' '+g.ar).toLowerCase();
+    if(q&&hay.indexOf(q)<0) return;
+    shown++;
+    var d=document.createElement('article');
+    d.className='gloss';
+    d.innerHTML='<div class="cat">'+t('cat.'+g.cat)+'</div><div class="ar-word ar" dir="rtl" lang="ar">'+g.ar+'</div><div class="translit">'+g.tr+'</div><p>'+(LANG==='dz'?g.dz:g.en)+'</p><div class="ex"><b>'+t('gloss.sayit')+'</b> '+g.ex+'</div>';
+    glossGrid.appendChild(d);
   });
+  document.getElementById('glossEmpty').style.display=shown?'none':'block';
+}
+document.getElementById('glossSearch').addEventListener('input',renderGloss);
+document.querySelectorAll('.filter-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.filter-btn').forEach(function(x){x.classList.remove('active')});
+    b.classList.add('active'); activeCat=b.dataset.cat; renderGloss();
+  });
+});
+
+/* ================= Tblouki calculator ================= */
+function calc(){
+  var aEl=document.getElementById('calcA'), bEl=document.getElementById('calcB');
+  if(!aEl) return;
+  var a=parseInt(aEl.value||'0',10), b=parseInt(bEl.value||'0',10);
+  var box=document.getElementById('calcResult');
+  if(a===b) box.innerHTML=msg('calcTie')(a);
+  else if(a<b) box.innerHTML=msg('calcYou')(a,b);
+  else box.innerHTML=msg('calcOpp')(a,b);
 }
 
-function drawWords() {
-  const q = $('wordSearch').value.trim().toLowerCase();
-  const grid = $('wordGrid'); grid.innerHTML = '';
-  WORDS.filter(x => activeCat === 'الكل' || x.cat === activeCat)
-    .filter(x => !q || x.w.includes(q) || x.lat.toLowerCase().includes(q) || x.def.includes(q))
-    .forEach(x => {
-      const d = document.createElement('div');
-      d.className = 'word';
-      d.innerHTML = '<div class="cat">' + x.cat + '</div>' +
-        '<div class="w">' + x.w + '</div>' +
-        '<div class="lat">' + x.lat + '</div>' +
-        '<p style="margin-top:8px; font-size:14px;">' + x.def + '</p>' +
-        '<div class="say">قولها: ' + x.say + '</div>';
-      grid.appendChild(d);
+/* ================= Quiz ================= */
+var QUIZ=[
+ {q:'The table blocks, both ends are dead and nobody can move. What just happened?',opts:['Domino!','Tblouki, تبلوكي','El bent'],good:1,why:'Tblouki: the round stops and the lightest hand (fewest pips) wins the difference.',
+  qDz:'الطابلة تبلوكات، الطرفين الزوج ماتو وما يقدر حتى واحد يتحرك. واش صرا؟',optsDz:['دومينو!','تبلوكي','البنط'],whyDz:'تبلوكي: المانش تحبس واليد الخفيفة (أقل نقاط) تربح الفرق.'},
+ {q:'You have no tile that matches either end, and there IS a souk. What must you do?',opts:['Pass immediately','Shout Domino!','Tahfer, تحفر، dig until you find a playable tile'],good:2,why:'With a souk in play, you dig one tile at a time until you can play. Passing only happens when the souk is empty.',
+  qDz:'ما عندك حتى بياسة تطابق الطرفين، وكاين سوق. واش لازم تدير؟',optsDz:['تفوّت مباشرة','تعيط دومينو!','تحفر، تجبد حتى تلقى بياسة تصلح'],whyDz:'كي يكون السوق، تحفر بياسة ببياسة حتى تقدر تلعب. التفويت يصرا غير كي يخلص السوق.'},
+ {q:'In a 4-player game, how many tiles does each player get, and is there a souk?',opts:['7 each, no souk, all 28 are dealt','6 each, 4 in the souk','7 each, 14 in the souk'],good:0,why:'4 × 7 = 28: the whole set is on the table. No digging at 4, if you can\'t play, you pass.',
+  qDz:'في لعبة 4 لاعبين، شحال بياسة ياخذ كل لاعب، وكاين سوق؟',optsDz:['7 لكل واحد، ما كاش سوق، الـ28 كامل يتفرقو','6 لكل واحد، 4 في السوق','7 لكل واحد، 14 في السوق'],whyDz:'4 × 7 = 28: الطاقم كامل على الطابلة. ما كاش حفير عند 4، إذا ما تقدرش تلعب، تفوّت.'},
+ {q:'What is "el bent" (البنط)?',opts:['The double-six','The score / points','The blank tile'],good:1,why:'El bent = the points (from French "point"). Pips left in losers\' hands become the winner\'s bent; first to 100 wins the match.',
+  qDz:'واش هو "البنط"؟',optsDz:['الدوبل سيس','النتيجة / النقاط','البياسة البلان'],whyDz:'البنط = النقاط (من الفرنسية "point"). النقاط اللي يبقاو في يدي الخاسرين يوليو بنط الرابح؛ الأول لـ100 يربح الماتش.'},
+ {q:'You are in a 2v2 game and your partner just passed on a 4. Best move?',opts:['Open a 4 on his side so he can play','Avoid feeding the 4 line, he has none; use it against the opponents','Play your heaviest tile anywhere'],good:1,why:'A pass is information: your partner holds no 4. Never open his missing number for him, weaponise it against the other team.',
+  qDz:'راك في ماتش 2 ضد 2 وشريكك فوّت على 4. أفضل حركة؟',optsDz:['افتح 4 في جهتو باش يقدر يلعب','ما تعطيش خط الـ4، ما عندوش؛ استعملو ضد الخصوم','العب أثقل بياسة عندك في أي بلاصة'],whyDz:'التفويتة معلومة: شريكك ما عندوش 4. ما تفتحلوش الرقم الناقص تاعو أبدا، استعملو كسلاح ضد الفريق الآخر.'}
+];
+var quizAnswered=0, quizCorrect=0;
+function buildQuiz(){
+  var box=document.getElementById('quizBox');
+  if(!box) return;
+  box.innerHTML=''; quizAnswered=0; quizCorrect=0;
+  document.getElementById('quizResult').style.display='none';
+  QUIZ.forEach(function(item,qi){
+    var d=document.createElement('div'); d.className='quiz-q';
+    var qtxt = LANG==='dz'?item.qDz:item.q;
+    var opts = LANG==='dz'?item.optsDz:item.opts;
+    var h='<h3>'+(qi+1)+'. '+qtxt+'</h3><div class="quiz-opts">';
+    opts.forEach(function(o,oi){ h+='<button class="quiz-opt" data-q="'+qi+'" data-o="'+oi+'">'+o+'</button>'; });
+    h+='</div><div class="quiz-feedback"></div>';
+    d.innerHTML=h; box.appendChild(d);
+  });
+}
+document.getElementById('quizBox').addEventListener('click',function(e){
+  var btn=e.target.closest('.quiz-opt'); if(!btn||btn.disabled) return;
+  var qi=+btn.dataset.q, oi=+btn.dataset.o, item=QUIZ[qi];
+  var qEl=btn.closest('.quiz-q');
+  qEl.querySelectorAll('.quiz-opt').forEach(function(b){ b.disabled=true; if(+b.dataset.o===item.good) b.classList.add('correct'); });
+  var fb=qEl.querySelector('.quiz-feedback'); fb.style.display='block';
+  quizAnswered++;
+  var why = LANG==='dz'?item.whyDz:item.why;
+  if(oi===item.good){ quizCorrect++; fb.innerHTML=msg('quizCorrect')()+why; }
+  else { btn.classList.add('wrong'); fb.innerHTML=msg('quizWrong')()+why; }
+  if(quizAnswered===QUIZ.length){
+    var r=document.getElementById('quizResult'); r.style.display='block';
+    r.innerHTML = quizCorrect===QUIZ.length ? msg('quizPerfect')(quizCorrect,QUIZ.length) :
+      quizCorrect>=3 ? msg('quizGood')(quizCorrect,QUIZ.length) : msg('quizStart')(quizCorrect,QUIZ.length);
+  }
+});
+</script>
+
+<script src="assets/three.min.js"></script>
+<script>
+/* ================= 3D domino table (Three.js) ================= */
+var TILE_TEX_CACHE={};
+function roundRectPath(g,x,y,w,h,r){
+  g.beginPath(); g.moveTo(x+r,y);
+  g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
+}
+function tileFaceTexture(a,b){
+  var key=a+'-'+b;
+  if(TILE_TEX_CACHE[key]) return TILE_TEX_CACHE[key];
+  var cv=document.createElement('canvas'); cv.width=1024; cv.height=512;
+  var g=cv.getContext('2d');
+  /* Ivory / bone base, warm off-white with a faint grain, like a real tile */
+  var grad=g.createLinearGradient(0,0,1024,512);
+  grad.addColorStop(0,'#fbf8f1'); grad.addColorStop(0.5,'#f4efe2'); grad.addColorStop(1,'#f8f4ea');
+  g.fillStyle=grad; g.fillRect(0,0,1024,512);
+  for(var i=0;i<2400;i++){
+    g.fillStyle='rgba(122,110,88,'+(Math.random()*0.055)+')';
+    g.fillRect(Math.random()*1024,Math.random()*512,1.7,1.7);
+  }
+  for(var j=0;j<500;j++){
+    g.fillStyle='rgba(255,255,255,'+(Math.random()*0.16)+')';
+    g.fillRect(Math.random()*1024,Math.random()*512,1.7,1.7);
+  }
+  /* Inset border line, engraved look */
+  g.strokeStyle='rgba(96,90,74,.38)'; g.lineWidth=3;
+  roundRectPath(g,28,28,968,456,38); g.stroke();
+  g.strokeStyle='rgba(255,255,255,.65)'; g.lineWidth=2;
+  roundRectPath(g,33,33,958,446,34); g.stroke();
+  /* Centre groove dividing the two halves */
+  var grd=g.createLinearGradient(498,0,526,0);
+  grd.addColorStop(0,'rgba(70,64,50,0)'); grd.addColorStop(0.5,'rgba(70,64,50,.5)'); grd.addColorStop(1,'rgba(70,64,50,0)');
+  g.fillStyle=grd; g.fillRect(498,34,28,444);
+  function pips(v,ox){
+    var pos={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v];
+    var xs=[106,256,406], ys=[88,256,424];
+    pos.forEach(function(p){
+      var cx=ox+xs[p%3], cy=ys[Math.floor(p/3)];
+      var pg=g.createRadialGradient(cx-13,cy-15,5,cx,cy,43);
+      pg.addColorStop(0,'#3c3c40'); pg.addColorStop(0.72,'#17171a'); pg.addColorStop(1,'#0b0b0d');
+      g.beginPath(); g.arc(cx,cy,41,0,Math.PI*2); g.fillStyle=pg; g.fill();
+      g.beginPath(); g.arc(cx,cy+3,41,0,Math.PI*2); g.strokeStyle='rgba(70,64,50,.28)'; g.lineWidth=2; g.stroke();
     });
+  }
+  pips(a,0); pips(b,512);
+  var tex=new THREE.CanvasTexture(cv);
+  tex.encoding=THREE.sRGBEncoding;
+  tex.anisotropy=8;
+  TILE_TEX_CACHE[key]=tex;
+  return tex;
 }
-$('wordSearch').oninput = drawWords;
-drawChips();
-drawWords();
+var BACK_TEX=null;
+function backTexture(){
+  if(BACK_TEX) return BACK_TEX;
+  var cv=document.createElement('canvas'); cv.width=512; cv.height=256;
+  var g=cv.getContext('2d');
+  var bg=g.createLinearGradient(0,0,512,256);
+  bg.addColorStop(0,'#1b1b1e'); bg.addColorStop(0.5,'#121214'); bg.addColorStop(1,'#17171a');
+  g.fillStyle=bg; g.fillRect(0,0,512,256);
+  for(var i=0;i<700;i++){ g.fillStyle='rgba(255,255,255,'+(Math.random()*0.03)+')'; g.fillRect(Math.random()*512,Math.random()*256,1.6,1.6); }
+  g.strokeStyle='#e9e4d6'; g.lineWidth=6; roundRectPath(g,20,20,472,216,26); g.stroke();
+  g.save(); g.translate(256,128); g.rotate(Math.PI/4);
+  g.strokeStyle='#e9e4d6'; g.lineWidth=5; g.strokeRect(-38,-38,76,76); g.restore();
+  g.beginPath(); g.arc(256,128,10,0,Math.PI*2); g.fillStyle='#e9e4d6'; g.fill();
+  BACK_TEX=new THREE.CanvasTexture(cv);
+  BACK_TEX.encoding=THREE.sRGBEncoding;
+  BACK_TEX.anisotropy=8;
+  return BACK_TEX;
+}
+var WOOD_TEX=null;
+function woodTexture(){
+  if(WOOD_TEX) return WOOD_TEX;
+  var cv=document.createElement('canvas'); cv.width=1024; cv.height=512;
+  var g=cv.getContext('2d');
+  g.fillStyle='#2c241c'; g.fillRect(0,0,1024,512);
+  /* Dark walnut grain, long uneven streaks, desaturated and quiet */
+  for(var i=0;i<340;i++){
+    var y=Math.random()*512, h=1+Math.random()*3.2, dark=Math.random()<0.62;
+    g.fillStyle=dark?('rgba(12,8,5,'+(0.05+Math.random()*0.16)+')'):('rgba(122,94,64,'+(0.04+Math.random()*0.1)+')');
+    var w=300+Math.random()*724, x=Math.random()*200-60;
+    g.fillRect(x,y,w,h);
+  }
+  for(var k=0;k<26;k++){ /* soft wavy grain lines */
+    g.strokeStyle='rgba(16,11,7,'+(0.08+Math.random()*0.12)+')'; g.lineWidth=1+Math.random()*1.6;
+    g.beginPath();
+    var yy=Math.random()*512; g.moveTo(0,yy);
+    for(var x=0;x<=1024;x+=64){ g.lineTo(x,yy+Math.sin(x*0.01+k)*4+(Math.random()*3-1.5)); }
+    g.stroke();
+  }
+  for(var n=0;n<5;n++){ /* knots */
+    var kx=Math.random()*1024, ky=Math.random()*512;
+    for(var r=12;r>2;r-=3){ g.beginPath(); g.ellipse(kx,ky,r*1.7,r,0.3,0,Math.PI*2); g.strokeStyle='rgba(10,7,4,.18)'; g.lineWidth=1.6; g.stroke(); }
+  }
+  WOOD_TEX=new THREE.CanvasTexture(cv);
+  WOOD_TEX.encoding=THREE.sRGBEncoding;
+  WOOD_TEX.anisotropy=8;
+  return WOOD_TEX;
+}
+var DIGIT_CACHE={};
+function digitTexture(n){
+  if(DIGIT_CACHE[n]) return DIGIT_CACHE[n];
+  var cv=document.createElement('canvas'); cv.width=128; cv.height=128;
+  var g=cv.getContext('2d');
+  g.beginPath(); g.arc(64,64,46,0,Math.PI*2); g.fillStyle='#ffffff'; g.fill();
+  g.lineWidth=7; g.strokeStyle='#141416'; g.stroke();
+  g.fillStyle='#141416'; g.font='900 64px Cairo, sans-serif';
+  g.textAlign='center'; g.textBaseline='middle'; g.fillText(String(n),64,68);
+  DIGIT_CACHE[n]=new THREE.CanvasTexture(cv);
+  return DIGIT_CACHE[n];
+}
 
-// ---------- the quiz ----------
-const QUIZ = [
-  { q: 'الطابلة تبلوكات، الطرفين الزوج ماتو وما يقدر حتى واحد يتحرك. واش صرا؟',
-    opts: ['دومينو!', 'تبلوكي', 'البنط'], good: 1,
-    why: 'تبلوكي: حتى واحد ما يقدر يلعب، كل واحد يعد نقاطو واليد الخفيفة تربح.' },
-  { q: 'ما عندك حتى بياسة تطابق الطرفين، وكاين سوق. واش لازم تدير؟',
-    opts: ['تفوّت مباشرة', 'تعيط دومينو!', 'تحفر، تجبد حتى تلقى بياسة تصلح'], good: 2,
-    why: 'في الفردي كاين سوق: تحفر وحدة بوحدة حتى تجيك بياسة تصلح، ولا يخلص السوق.' },
-  { q: 'في لعبة 4 لاعبين، شحال بياسة ياخذ كل لاعب، وكاين سوق؟',
-    opts: ['7 لكل واحد، ما كاش سوق، الـ28 كامل يتفرقو', '6 لكل واحد، 4 في السوق', '7 لكل واحد، 14 في السوق'], good: 0,
-    why: '4 لاعبين في 7 بياسات = 28، الطاقم كامل يتفرق، ما يبقى والو للسوق.' },
-  { q: 'واش هو "البنط"؟',
-    opts: ['الدوبل سيس', 'النتيجة / النقاط', 'البياسة البلان'], good: 1,
-    why: 'البنط هي النقاط. الأول اللي يوصل 100 بنط يربح الماتش.' },
-  { q: 'راك في ماتش 2 ضد 2 وشريكك فوّت على 4. أفضل حركة؟',
-    opts: ['افتح 4 في جهتو باش يقدر يلعب', 'ما تعطيش خط الـ4، ما عندوش؛ استعملو ضد الخصوم', 'العب أثقل بياسة عندك في أي بلاصة'], good: 1,
-    why: 'كي شريكك يفوّت على رقم، راه يقولك ما عندوش. خلي هذاك الرقم سلاح ضد الخصوم، ماشي ضدو.' }
-];
+function createDominoScene(canvas){
+  if(typeof THREE==='undefined') return null;
+  var renderer;
+  try{ renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true}); }
+  catch(e){ return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.05;
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(42,1,0.1,120);
+  var BASE={x:0,y:13.2,z:14.6};
+  camera.position.set(BASE.x,BASE.y,BASE.z);
+  camera.lookAt(0,0,0.4);
+  scene.add(new THREE.HemisphereLight(0xfff6e8,0x2a241e,0.75));
+  var dl=new THREE.DirectionalLight(0xfff2dd,0.85);
+  dl.position.set(6,17,7); dl.castShadow=true;
+  dl.shadow.mapSize.set(2048,2048);
+  dl.shadow.camera.left=-16; dl.shadow.camera.right=16;
+  dl.shadow.camera.top=14; dl.shadow.camera.bottom=-14;
+  dl.shadow.camera.near=2; dl.shadow.camera.far=45;
+  dl.shadow.bias=-0.0006;
+  scene.add(dl);
+  var fill=new THREE.DirectionalLight(0xdfe8ff,0.22); fill.position.set(-8,10,-6); scene.add(fill);
 
-let quizDone = 0, quizGood = 0;
-function drawQuiz() {
-  const box = $('quizBox'); box.innerHTML = '';
-  QUIZ.forEach((item, qi) => {
-    const d = document.createElement('div');
-    d.className = 'q';
-    d.innerHTML = '<p><b>' + (qi + 1) + '.</b> ' + item.q + '</p>';
-    const opts = document.createElement('div');
-    opts.className = 'opts';
-    item.opts.forEach((o, oi) => {
-      const b = document.createElement('button');
-      b.textContent = o;
-      b.onclick = () => {
-        if (b.disabled) return;
-        opts.querySelectorAll('button').forEach(x => x.disabled = true);
-        if (oi === item.good) { b.classList.add('good'); quizGood++; }
-        else {
-          b.classList.add('bad');
-          opts.querySelectorAll('button')[item.good].classList.add('good');
+  /* Table, dark walnut rim, charcoal playing surface */
+  var table=new THREE.Group();
+  var rim=new THREE.Mesh(new THREE.BoxGeometry(26.5,1.1,18.5), new THREE.MeshStandardMaterial({map:woodTexture(),roughness:0.62,metalness:0.04}));
+  rim.position.y=-0.85; rim.receiveShadow=true; table.add(rim);
+  var feltCv=document.createElement('canvas'); feltCv.width=1024; feltCv.height=768;
+  var fg=feltCv.getContext('2d');
+  var grad=fg.createRadialGradient(512,384,60,512,384,640);
+  grad.addColorStop(0,'#333336'); grad.addColorStop(1,'#17171a');
+  fg.fillStyle=grad; fg.fillRect(0,0,1024,768);
+  for(var fi=0;fi<9000;fi++){ fg.fillStyle='rgba(255,255,255,'+(Math.random()*0.028)+')'; fg.fillRect(Math.random()*1024,Math.random()*768,1.5,1.5); }
+  for(var fj=0;fj<5000;fj++){ fg.fillStyle='rgba(0,0,0,'+(Math.random()*0.05)+')'; fg.fillRect(Math.random()*1024,Math.random()*768,1.5,1.5); }
+  fg.strokeStyle='rgba(233,228,214,.34)'; fg.lineWidth=5; roundRectPath(fg,30,30,964,708,26); fg.stroke();
+  fg.strokeStyle='rgba(233,228,214,.13)'; fg.lineWidth=2; roundRectPath(fg,44,44,936,680,20); fg.stroke();
+  var feltTex=new THREE.CanvasTexture(feltCv); feltTex.encoding=THREE.sRGBEncoding; feltTex.anisotropy=8;
+  var felt=new THREE.Mesh(new THREE.BoxGeometry(25,0.6,17), new THREE.MeshStandardMaterial({map:feltTex,roughness:0.96,metalness:0}));
+  felt.position.y=-0.3; felt.receiveShadow=true; table.add(felt);
+  scene.add(table);
+
+  var tileGeo=new THREE.BoxGeometry(2,0.34,1);
+  var edgeMat=new THREE.MeshStandardMaterial({color:0xe7e0cd,roughness:0.45,metalness:0.02});
+  var bottomMat=new THREE.MeshStandardMaterial({color:0x1b1a17,roughness:0.6});
+  var backMat=new THREE.MeshStandardMaterial({map:backTexture(),roughness:0.5,metalness:0.03});
+  var backSideMat=new THREE.MeshStandardMaterial({color:0x131315,roughness:0.55});
+
+  var records=new Map(); /* tile array -> record */
+  function getRecord(tile){
+    var r=records.get(tile);
+    if(r) return r;
+    var faceMat=new THREE.MeshStandardMaterial({map:tileFaceTexture(tile[0],tile[1]),roughness:0.38,metalness:0.02});
+    var mesh=new THREE.Mesh(tileGeo,[edgeMat,edgeMat,faceMat,bottomMat,edgeMat,edgeMat]);
+    mesh.castShadow=true; mesh.receiveShadow=true;
+    mesh.position.set(0,4,0);
+    scene.add(mesh);
+    r={mesh:mesh,faceMat:faceMat,texKey:tile[0]+'-'+tile[1],tx:0,ty:4,tz:0,tq:new THREE.Quaternion(),kind:'new',fresh:true,anim:null,bounceT:0};
+    records.set(tile,r);
+    return r;
+  }
+  /* The game logic flips a tile's halves when it is placed (placeTile swaps
+     tile[0]/tile[1]). The mesh texture must follow, or the tile LOOKS wrong
+     on the chain even though the move was legal. */
+  function syncFace(r,tile){
+    var k=tile[0]+'-'+tile[1];
+    if(r.texKey!==k){
+      r.texKey=k;
+      r.faceMat.map=tileFaceTexture(tile[0],tile[1]);
+      r.faceMat.needsUpdate=true;
+    }
+  }
+  function startPlaceAnim(r){
+    var p=r.mesh.position;
+    r.anim={t0:performance.now(),dur:660,fx:p.x,fy:p.y,fz:p.z};
+  }
+
+  function setTarget(r,x,y,z,euler){
+    r.tx=x; r.ty=y; r.tz=z;
+    r.tq.setFromEuler(euler);
+  }
+  var EUL_FLAT=function(ry){ return new THREE.Euler(0,ry,0); };
+  var EUL_STAND=new THREE.Euler(1.22,0,0);
+  var EUL_STAND_FAR=new THREE.Euler(1.22,Math.PI,0,'YXZ');
+
+  /* Serpentine chain slots */
+  var PER_ROW=7, SX=2.2, SZ=1.95, Z0=-2.9;
+  function slotPos(i){
+    var row=Math.floor(i/PER_ROW), col=i%PER_ROW;
+    if(row%2===1) col=PER_ROW-1-col;
+    return {x:(col-(PER_ROW-1)/2)*SX, z:Z0+row*SZ, row:row};
+  }
+  function slotDir(i){
+    var row=Math.floor(i/PER_ROW);
+    return (row%2===0)?1:-1;
+  }
+
+  var clickables=[];
+  var api={onPickHand:null,onPickEnd:null};
+
+  api.setChain=function(board,spawn){
+    clickables=clickables.filter(function(m){return m.userData.kind!=='end';});
+    board.forEach(function(tile,i){
+      var r=getRecord(tile);
+      syncFace(r,tile);
+      r.mesh.scale.set(1,1,1);
+      var s=slotPos(i);
+      var ry=(s.row%2===1)?Math.PI:0;
+      if(tile[0]===tile[1]) ry+=Math.PI/2;
+      if(r.fresh&&spawn){ r.mesh.position.set(spawn.x,spawn.y,spawn.z); }
+      var entering=(r.kind!=='chain');
+      r.fresh=false;
+      setTarget(r,s.x,0.17,s.z,EUL_FLAT(ry));
+      if(entering){ startPlaceAnim(r); focusPlace(s.x,s.z); }
+      r.kind='chain';
+      r.faceMat.emissive=new THREE.Color(0x000000);
+      r.faceMat.color=new THREE.Color(0xffffff);
+    });
+    /* end markers */
+    api._setEnds(board.length);
+  };
+
+  /* End tap zones, fully invisible: no glow, no marker, no hint on the
+     table. Tapping the empty spot at either end of the chain places the
+     selected tile there, like reaching for that end of a real chain. */
+  var markerGroup=new THREE.Group(); scene.add(markerGroup);
+  var markers={};
+  function makeMarker(side){
+    var grp=new THREE.Group();
+    var plane=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.35),
+      new THREE.MeshBasicMaterial({transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+    plane.rotation.x=-Math.PI/2; plane.position.y=0.06;
+    plane.userData={kind:'end',side:side};
+    grp.add(plane);
+    markerGroup.add(grp);
+    return {grp:grp,plane:plane,valid:false};
+  }
+  markers.L=makeMarker('L'); markers.R=makeMarker('R');
+  var endsState={show:false,left:0,right:0,canL:false,canR:false,hasSel:false,count:0};
+  api.setEnds=function(left,right,canL,canR,hasSel){
+    endsState={show:true,left:left,right:right,canL:canL,canR:canR,hasSel:hasSel,count:endsState.count};
+    refreshMarkers();
+  };
+  api.hideEnds=function(){ endsState.show=false; refreshMarkers(); };
+  api._setEnds=function(count){ endsState.count=count; refreshMarkers(); };
+  function refreshMarkers(){
+    clickables=clickables.filter(function(m){return m.userData.kind!=='end';});
+    var n=endsState.count;
+    if(!endsState.show||n===0){ markers.L.grp.visible=false; markers.R.grp.visible=false; return; }
+    /* Left tap zone: before slot 0 */
+    var s0=slotPos(0), d0=slotDir(0);
+    markers.L.grp.position.set(s0.x-d0*(SX+0.25),0,s0.z);
+    /* Right tap zone: at next slot */
+    if(n<28){ var sn=slotPos(n); markers.R.grp.position.set(sn.x,0,sn.z); }
+    else { var sl=slotPos(27), dl2=slotDir(27); markers.R.grp.position.set(sl.x+dl2*(SX+0.25),0,sl.z); }
+    [['L',endsState.canL],['R',endsState.canR]].forEach(function(pair){
+      var m=markers[pair[0]], can=pair[1];
+      m.grp.visible=true;
+      m.valid=can&&endsState.hasSel;
+      if(m.valid){ clickables.push(m.plane); }
+    });
+  }
+
+  api.setHand=function(tiles,playable,selected){
+    clickables=clickables.filter(function(m){return m.userData.kind!=='hand';});
+    var n=tiles.length;
+    var spacing=Math.min(2.08, 15.8/Math.max(1,n));
+    var sc=spacing/2.08;
+    var total=(n-1)*spacing;
+    tiles.forEach(function(tile,i){
+      var r=getRecord(tile);
+      syncFace(r,tile);
+      r.kind='hand';
+      if(r.fresh){ r.mesh.position.set(10.5,1.4,-4.5); r.fresh=false; }
+      var x=-total/2+i*spacing;
+      var sel=(i===selected), can=playable&&playable[i];
+      r.mesh.scale.set(sc,sc,sc);
+      setTarget(r,x, sel?1.6:0.68, sel?5.7:6.35, EUL_STAND);
+      r.mesh.userData={kind:'hand',index:i};
+      if(can||sel) clickables.push(r.mesh);
+      /* No glow on playable tiles, nothing on the table hints what or
+         where to play. The selected tile only lifts toward you. */
+      r.faceMat.emissive=new THREE.Color(0x000000);
+      r.faceMat.color=new THREE.Color(0xffffff);
+    });
+  };
+
+  /* Face-down backs (opponents / partner / souk) */
+  var backPool=[];
+  function getBack(i){
+    if(!backPool[i]){
+      var m=new THREE.Mesh(tileGeo,[backSideMat,backSideMat,backMat,backSideMat,backSideMat,backSideMat]);
+      m.castShadow=true; m.receiveShadow=true;
+      m.position.set(0,4,0); scene.add(m);
+      backPool[i]={mesh:m,tx:0,ty:4,tz:0,tq:new THREE.Quaternion()};
+    }
+    return backPool[i];
+  }
+  api.setBacks=function(list){
+    var idx=0;
+    list.forEach(function(rowSpec){
+      var n=rowSpec.count, spacing=Math.min(1.7,12/Math.max(1,n)), total=(n-1)*spacing;
+      for(var i=0;i<n;i++){
+        var r=getBack(idx++);
+        if(rowSpec.side==='far'){ setTarget(r,-total/2+i*spacing,0.68,-6.1,EUL_STAND_FAR); }
+        else if(rowSpec.side==='left'){ setTarget(r,-10.6,0.68,-total/2+i*spacing,new THREE.Euler(1.22,Math.PI/2,0,'YXZ')); }
+        else if(rowSpec.side==='right'){ setTarget(r,10.6,0.68,-total/2+i*spacing,new THREE.Euler(1.22,-Math.PI/2,0,'YXZ')); }
+        else if(rowSpec.side==='souk'){ setTarget(r,10.3,0.17+idx*0.0+ (i*0.37),-4.4,EUL_FLAT(0)); r.ty=0.17+i*0.37; }
+      }
+    });
+    for(var j=idx;j<backPool.length;j++){ backPool[j].ty=-3; }
+  };
+
+  api.prune=function(keepTiles){
+    var keep=new Set(keepTiles);
+    records.forEach(function(r,tile){
+      if(!keep.has(tile)){ scene.remove(r.mesh); r.faceMat.dispose(); records.delete(tile); }
+    });
+  };
+
+  /* Camera, wheel/buttons zoom, plus a smooth cinematic move: when a tile
+     is placed the camera glides in close on that exact spot and holds while
+     it lands, then drifts back out to the wide table view. When a turn is
+     passed, the camera pulls back wide right away. */
+  var userZoom=1,tUserZoom=1,autoZoom=1,tAutoZoom=1;
+  var focusX=0,focusZ=0.4,tFocusX=0,tFocusZ=0.4,focusTimer=null;
+  function releaseFocus(){
+    focusTimer=null;
+    tFocusX=0; tFocusZ=0.4; tAutoZoom=1;
+  }
+  function focusPlace(x,z){
+    tFocusX=x*0.55; tFocusZ=0.4+(z-0.4)*0.55;
+    tAutoZoom=0.66;
+    if(focusTimer) clearTimeout(focusTimer);
+    focusTimer=setTimeout(releaseFocus,1250);
+  }
+  canvas.addEventListener('wheel',function(e){
+    e.preventDefault();
+    tUserZoom=Math.max(0.58,Math.min(1.5,tUserZoom+(e.deltaY>0?0.09:-0.09)));
+  },{passive:false});
+  api.zoomBy=function(d){ tUserZoom=Math.max(0.58,Math.min(1.5,tUserZoom+d)); };
+  api.setAuto=function(f){ tAutoZoom=f; };
+  api.pulseZoom=function(){ /* placement focus is driven by setChain/focusPlace */ };
+  api.passZoom=function(){
+    if(focusTimer) clearTimeout(focusTimer);
+    tFocusX=0; tFocusZ=0.4; tAutoZoom=1.14;
+    focusTimer=setTimeout(releaseFocus,650);
+  };
+
+  /* Picking + orbit */
+  var ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+  var downX=0,downY=0,downT=0,dragging=false;
+  var yaw=0,pitch=0,tYaw=0,tPitch=0,lastDrag=-9999;
+  canvas.addEventListener('pointerdown',function(e){ downX=e.clientX; downY=e.clientY; downT=Date.now(); dragging=false; });
+  canvas.addEventListener('pointermove',function(e){
+    if(downT===0) return;
+    var dx=e.clientX-downX, dy=e.clientY-downY;
+    if(Math.abs(dx)+Math.abs(dy)>8) dragging=true;
+    if(dragging){
+      tYaw=Math.max(-0.45,Math.min(0.45,dx*0.0022));
+      tPitch=Math.max(-2,Math.min(3.2,dy*0.012));
+      lastDrag=performance.now();
+    }
+  });
+  function endPointer(e){
+    if(!dragging&&Date.now()-downT<600){
+      var rect=canvas.getBoundingClientRect();
+      ptr.x=((e.clientX-rect.left)/rect.width)*2-1;
+      ptr.y=-((e.clientY-rect.top)/rect.height)*2+1;
+      ray.setFromCamera(ptr,camera);
+      var hits=ray.intersectObjects(clickables,false);
+      if(hits.length){
+        var u=hits[0].object.userData;
+        if(u.kind==='hand'&&api.onPickHand) api.onPickHand(u.index);
+        else if(u.kind==='end'&&api.onPickEnd) api.onPickEnd(u.side);
+      }
+    }
+    downT=0; dragging=false;
+  }
+  canvas.addEventListener('pointerup',endPointer);
+  canvas.addEventListener('pointercancel',function(){ downT=0; dragging=false; });
+
+  function resize(){
+    var w=canvas.clientWidth||canvas.parentNode.clientWidth||600;
+    var h=canvas.clientHeight||440;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h; camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize',resize);
+  resize();
+
+  var clockStart=performance.now();
+  var lastW=0;
+  function loop(){
+    requestAnimationFrame(loop);
+    if(canvas.offsetParent===null&&canvas.clientHeight===0){ return; }
+    if(canvas.clientWidth&&canvas.clientWidth!==lastW){ lastW=canvas.clientWidth; resize(); }
+    var now=performance.now();
+    if(now-lastDrag>3500){ tYaw=Math.sin((now-clockStart)*0.00035)*0.05; tPitch=Math.sin((now-clockStart)*0.00023)*0.7; }
+    yaw+=(tYaw-yaw)*0.05; pitch+=(tPitch-pitch)*0.05;
+    userZoom+=(tUserZoom-userZoom)*0.07; autoZoom+=(tAutoZoom-autoZoom)*0.045;
+    focusX+=(tFocusX-focusX)*0.05; focusZ+=(tFocusZ-focusZ)*0.05;
+    var zm=userZoom*autoZoom;
+    camera.position.set(BASE.x+Math.sin(yaw)*5*zm+focusX*0.4, BASE.y*zm+pitch, BASE.z*Math.cos(yaw*0.7)*zm);
+    camera.lookAt(focusX,0,focusZ);
+    records.forEach(function(r){
+      var m=r.mesh;
+      if(r.anim){
+        var p=Math.min(1,(now-r.anim.t0)/r.anim.dur);
+        var e=1-Math.pow(1-p,3);
+        var dist=Math.sqrt(Math.pow(r.tx-r.anim.fx,2)+Math.pow(r.tz-r.anim.fz,2));
+        var arc=Math.sin(p*Math.PI)*(0.85+dist*0.17);
+        m.position.x=r.anim.fx+(r.tx-r.anim.fx)*e;
+        m.position.z=r.anim.fz+(r.tz-r.anim.fz)*e;
+        m.position.y=r.anim.fy+(r.ty-r.anim.fy)*e+arc;
+        m.quaternion.slerp(r.tq,0.28);
+        if(p>=1){ r.anim=null; r.bounceT=now; }
+      } else {
+        m.position.x+=(r.tx-m.position.x)*0.16;
+        m.position.y+=(r.ty-m.position.y)*0.16;
+        m.position.z+=(r.tz-m.position.z)*0.16;
+        m.quaternion.slerp(r.tq,0.16);
+        if(r.bounceT&&r.kind==='chain'){
+          var bp=(now-r.bounceT)/190;
+          if(bp<1){ m.position.y=r.ty-Math.sin(bp*Math.PI)*0.05; }
+          else r.bounceT=0;
         }
-        const why = document.createElement('div');
-        why.className = 'why';
-        why.textContent = item.why;
-        d.appendChild(why);
-        quizDone++;
-        $('quizScore').textContent = 'النتيجة: ' + quizGood + ' / ' + QUIZ.length +
-          (quizDone === QUIZ.length ? (quizGood === QUIZ.length ? '، واجد للقهوة!' : '، عاود راجع الكلمات') : '');
-      };
-      opts.appendChild(b);
+      }
     });
-    d.appendChild(opts);
-    box.appendChild(d);
-  });
+    backPool.forEach(function(r){
+      r.mesh.position.x+=(r.tx-r.mesh.position.x)*0.16;
+      r.mesh.position.y+=(r.ty-r.mesh.position.y)*0.16;
+      r.mesh.position.z+=(r.tz-r.mesh.position.z)*0.16;
+      r.mesh.quaternion.slerp(r.tq,0.16);
+    });
+    renderer.render(scene,camera);
+  }
+  loop();
+  return api;
 }
-drawQuiz();
+</script>
+
+<script>
+/* ================= Duel vs Café Bot (3D) ================= */
+var duelScene=createDominoScene(document.getElementById('duelCanvas'));
+var G={player:[],bot:[],souk:[],board:[],left:null,right:null,scoreYou:0,scoreBot:0,active:false,selected:-1,passes:0,busy:false,lastSpawn:null};
+var logEl=document.getElementById('gameLog');
+function glog(html){ logEl.innerHTML=html; }
+function showBanner(id,title,sub){
+  var b=document.getElementById(id); if(!b) return;
+  b.querySelector('.win-title').textContent=title;
+  b.querySelector('.win-sub').textContent=sub||'';
+  b.hidden=false;
+  var c=b.querySelector('.win-card');
+  c.style.animation='none'; void c.offsetWidth; c.style.animation='';
+}
+function hideBanner(id){ var b=document.getElementById(id); if(b) b.hidden=true; }
+document.querySelectorAll('.win-banner').forEach(function(b){
+  b.addEventListener('click',function(){ b.hidden=true; });
+});
+function pipSum(hand){ return hand.reduce(function(s,t){return s+t[0]+t[1]},0); }
+function fitsIn(board,left,right,t){
+  if(board.length===0) return {l:true,r:true};
+  return {l:(t[0]===left||t[1]===left), r:(t[0]===right||t[1]===right)};
+}
+function fits(t){ return fitsIn(G.board,G.left,G.right,t); }
+function anyPlayableIn(board,left,right,hand){ return hand.some(function(t){var f=fitsIn(board,left,right,t);return f.l||f.r;}); }
+function anyPlayable(hand){ return anyPlayableIn(G.board,G.left,G.right,hand); }
+function placeTile(board,state,hand,idx,side){
+  var t=hand.splice(idx,1)[0];
+  if(board.length===0){ board.push(t); state.left=t[0]; state.right=t[1]; return t; }
+  if(side==='L'){ if(t[0]===state.left){ var tmp=t[0]; t[0]=t[1]; t[1]=tmp; } board.unshift(t); state.left=t[0]; return t; }
+  if(t[1]===state.right){ var tmp2=t[0]; t[0]=t[1]; t[1]=tmp2; } board.push(t); state.right=t[1]; return t;
+}
+
+function renderGame(){
+  document.getElementById('scoreYou').textContent=G.scoreYou;
+  document.getElementById('scoreBot').textContent=G.scoreBot;
+  document.getElementById('soukCount').textContent=G.souk.length;
+  document.getElementById('botCount').textContent=G.bot.length;
+  document.getElementById('endsInfo').innerHTML = G.board.length? msg('ends')(G.left,G.right) : '';
+  if(duelScene){
+    duelScene.setChain(G.board, G.lastSpawn||{x:0,y:4,z:0});
+    var playable=G.player.map(function(t){ if(!G.active||G.busy) return false; var f=fits(t); return f.l||f.r||G.board.length===0; });
+    duelScene.setHand(G.player, playable, G.selected);
+    duelScene.setBacks([{count:G.bot.length,side:'far'},{count:Math.min(G.souk.length,8),side:'souk'}]);
+    if(G.board.length===0){ duelScene.hideEnds(); }
+    else{
+      var canL=false,canR=false;
+      if(G.selected>=0&&G.active&&!G.busy){ var sf=fits(G.player[G.selected]); canL=sf.l; canR=sf.r; }
+      duelScene.setEnds(G.left,G.right,canL,canR,G.selected>=0);
+    }
+    var keep=G.player.concat(G.board);
+    duelScene.prune(keep);
+  }
+  var dig=document.getElementById('digBtn');
+  if(G.active&&!G.busy&&!anyPlayable(G.player)&&G.board.length>0){
+    dig.disabled=false;
+    dig.textContent = G.souk.length? msg('digBtnLabel')(G.souk.length) : msg('digBtnPass')();
+  } else if(G.active&&!G.busy&&G.board.length===0){
+    dig.disabled=true; dig.textContent=t('duel.dig');
+  } else { dig.disabled=true; dig.textContent=t('duel.dig'); }
+}
+function pickTile(i){
+  if(!G.active||G.busy) return;
+  var t=G.player[i]; if(!t) return;
+  if(G.board.length===0){ doPlayerMove(i,'R'); return; }
+  var f=fits(t);
+  if(!f.l&&!f.r){ if(duelScene) duelScene.setAuto(1); glog(msg('noFit')(t,G.left,G.right)); return; }
+  if(G.selected===i){ G.selected=-1; if(duelScene) duelScene.setAuto(1); renderGame(); return; }
+  G.selected=i; if(duelScene) duelScene.setAuto(0.86); renderGame();
+  glog(msg('selectedHint')(t,f.l,f.r));
+}
+if(duelScene){
+  duelScene.onPickHand=function(i){ pickTile(i); };
+  duelScene.onPickEnd=function(side){ if(G.selected>=0){ var i=G.selected; G.selected=-1; doPlayerMove(i,side); } };
+}
+function doPlayerMove(i,side){
+  if(ON.duel){ onPlayDuel(i,side); return; }
+  hideBanner('duelWin');
+  var placed=placeTile(G.board,G,G.player,i,side);
+  G.passes=0; G.busy=true; G.selected=-1; G.lastSpawn=null;
+  if(duelScene) duelScene.pulseZoom();
+  renderGame();
+  if(checkEnd()) return;
+  glog(msg('youPlayed')(placed));
+  setTimeout(botTurn,850);
+}
+function botTurn(){
+  var dug=0;
+  while(!anyPlayable(G.bot)&&G.souk.length>0){ G.bot.push(G.souk.pop()); dug++; }
+  if(!anyPlayable(G.bot)){
+    G.passes++; G.busy=false; renderGame();
+    if(G.passes>=2){ endBlocked(); return; }
+    if(checkEnd()) return;
+    glog(msg('botPass')(dug));
+    if(duelScene) duelScene.passZoom();
+    if(!anyPlayable(G.player)&&G.souk.length===0){ G.passes++; if(G.passes>=2){ endBlocked(); } }
+    return;
+  }
+  var best=-1,bestScore=-1,bestSide='R';
+  G.bot.forEach(function(t,i){ var f=fits(t); if(f.l||f.r){ var s=t[0]+t[1]; if(s>bestScore){bestScore=s;best=i;bestSide=f.r?'R':'L';} } });
+  G.lastSpawn={x:0,y:1.4,z:-6.2};
+  var placed=placeTile(G.board,G,G.bot,best,bestSide);
+  G.passes=0; G.busy=false;
+  if(duelScene) duelScene.pulseZoom();
+  renderGame();
+  if(checkEnd()) return;
+  var note = anyPlayable(G.player)? msg('noteYourTurn')() : msg('noteDig')(G.left,G.right);
+  glog(msg('botPlayed')(placed,bestSide,dug,note));
+}
+function checkEnd(){
+  if(G.player.length===0){ endRound('You'); return true; }
+  if(G.bot.length===0){ endRound('Bot'); return true; }
+  return false;
+}
+function endBlocked(){
+  G.active=false; G.busy=false; G.selected=-1; renderGame();
+  var yp=pipSum(G.player), bp=pipSum(G.bot);
+  if(yp===bp){ glog(msg('blockedTie')(yp)); showBanner('duelWin',msg('bTie')(),''); return; }
+  if(yp<bp){ var pts=bp-yp; G.scoreYou+=pts; glog(msg('blockedYou')(yp,bp,pts)); showBanner('duelWin',msg('bBlockYou')(),msg('bPts')(pts)); }
+  else { var pts2=yp-bp; G.scoreBot+=pts2; glog(msg('blockedBot')(yp,bp,pts2)); showBanner('duelWin',msg('bBlockBot')(),msg('bPts')(pts2)); }
+  renderGame(); matchCheck();
+}
+function endRound(who){
+  G.active=false; G.busy=false; G.selected=-1;
+  var yp=pipSum(G.player), bp=pipSum(G.bot);
+  if(who==='You'){ G.scoreYou+=bp; glog(msg('dominoYou')(bp)); showBanner('duelWin',msg('bDominoYou')(),msg('bPts')(bp)); }
+  else { G.scoreBot+=yp; glog(msg('dominoBot')(yp, G.player.map(function(t){return '['+t[0]+'|'+t[1]+']';}).join(' '))); showBanner('duelWin',msg('bDominoBot')(),msg('bPts')(yp)); }
+  renderGame(); matchCheck();
+}
+function matchCheck(){
+  if(G.scoreYou>=100){ glog(logEl.innerHTML+msg('matchYou')()); showBanner('duelWin',msg('bMatchYou')(),msg('bCoffee')()); G.scoreYou=0; G.scoreBot=0; renderGame(); }
+  else if(G.scoreBot>=100){ glog(logEl.innerHTML+msg('matchBot')()); showBanner('duelWin',msg('bMatchBot')(),''); G.scoreYou=0; G.scoreBot=0; renderGame(); }
+}
+document.getElementById('digBtn').addEventListener('click',function(){
+  if(ON.duel){ onDigDuel(); return; }
+  if(!G.active||G.busy) return;
+  if(G.souk.length>0){
+    var t=G.souk.pop(); G.player.push(t); renderGame();
+    var f=fits(t);
+    if(f.l||f.r){ glog(msg('dugFound')(t)); }
+    else if(G.souk.length===0&&!anyPlayable(G.player)){
+      glog(msg('dugLast')(t)); G.passes++; G.busy=true; if(duelScene) duelScene.passZoom(); renderGame();
+      if(G.passes>=2){ endBlocked(); return; }
+      setTimeout(botTurn,700);
+    }
+    else { glog(msg('dugMiss')(t,G.left,G.right,G.souk.length)); }
+  } else {
+    glog(msg('youPass')()); G.passes++; G.busy=true; if(duelScene) duelScene.passZoom(); renderGame();
+    if(G.passes>=2){ endBlocked(); return; }
+    setTimeout(botTurn,700);
+  }
+});
+document.getElementById('newRound').addEventListener('click',function(){
+  if(ON.duel){ glog(t('on.nextRound')); return; }
+  hideBanner('duelWin');
+  if(duelScene) duelScene.setAuto(1);
+  var deck=[]; for(var a=0;a<=6;a++) for(var b=a;b<=6;b++) deck.push([a,b]);
+  for(var i=deck.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=deck[i]; deck[i]=deck[j]; deck[j]=tmp; }
+  G.player=deck.slice(0,7); G.bot=deck.slice(7,14); G.souk=deck.slice(14);
+  G.board=[]; G.left=null; G.right=null; G.active=true; G.busy=false; G.passes=0; G.selected=-1; G.lastSpawn=null;
+  function highestDouble(hand){ var best=-1,bi=-1; hand.forEach(function(t,i){ if(t[0]===t[1]&&t[0]>best){best=t[0];bi=i;} }); return {v:best,i:bi}; }
+  var pd=highestDouble(G.player), bd=highestDouble(G.bot);
+  renderGame();
+  if(bd.v>pd.v){
+    G.busy=true; renderGame();
+    glog(msg('roundBotOpens')(bd.v));
+    setTimeout(function(){
+      G.lastSpawn={x:0,y:1.4,z:-6.2};
+      var placed=placeTile(G.board,G,G.bot,bd.i,'R');
+      G.busy=false; renderGame();
+      if(!checkEnd()) glog(msg('botOpened')(placed,G.left));
+    },950);
+  } else if(pd.v>=0){
+    glog(msg('roundYouOpen')(pd.v));
+  } else {
+    glog(msg('roundNoDoubles')());
+  }
+});
+</script>
+
+<script>
+/* ================= Teams 2v2 (3D) =================
+   Players: 0 = You, 1 = Left opponent, 2 = Partner (Shriki), 3 = Right opponent.
+   Teams: {0,2} vs {1,3}. No souk, pass when stuck. */
+var teamsScene=createDominoScene(document.getElementById('teamsCanvas'));
+var T={hands:[[],[],[],[]],board:[],left:null,right:null,turn:0,scoreUs:0,scoreThem:0,active:false,busy:false,passes:0,selected:-1,lastWinner:-1,lastSpawn:null};
+var tLogEl=document.getElementById('tLog');
+function tlog(html){ tLogEl.innerHTML=html; }
+function seatSpawn(i){
+  if(i===1) return {x:-10.4,y:1.4,z:0};
+  if(i===2) return {x:0,y:1.4,z:-6.2};
+  if(i===3) return {x:10.4,y:1.4,z:0};
+  return {x:0,y:4,z:0};
+}
+function teamPips(team){ return pipSum(T.hands[team===0?0:1])+pipSum(T.hands[team===0?2:3]); }
+
+function renderTeams(){
+  document.getElementById('tScoreUs').textContent=T.scoreUs;
+  document.getElementById('tScoreThem').textContent=T.scoreThem;
+  document.getElementById('tEndsInfo').innerHTML = T.board.length? msg('ends')(T.left,T.right) : '';
+  var banner=document.getElementById('tTurn');
+  if(!T.active){ banner.textContent=msg('tIdle')(); }
+  else if(T.turn===0){
+    var canPlay=anyPlayableIn(T.board,T.left,T.right,T.hands[0]);
+    banner.innerHTML=msg('tTurnYou')()+(T.board.length===0?'':(canPlay?msg('tYourHintPlay')():msg('tYourHintPass')(T.left,T.right)));
+  } else { banner.textContent=msg('tTurnName')(msg('name')(T.turn)); }
+  if(teamsScene){
+    teamsScene.setChain(T.board, T.lastSpawn||{x:0,y:4,z:0});
+    var myTurn=T.active&&!T.busy&&T.turn===0;
+    var playable=T.hands[0].map(function(t){ if(!myTurn) return false; var f=fitsIn(T.board,T.left,T.right,t); return f.l||f.r||T.board.length===0; });
+    teamsScene.setHand(T.hands[0], playable, myTurn?T.selected:-1);
+    teamsScene.setBacks([
+      {count:T.hands[2].length,side:'far'},
+      {count:T.hands[1].length,side:'left'},
+      {count:T.hands[3].length,side:'right'}
+    ]);
+    if(T.board.length===0){ teamsScene.hideEnds(); }
+    else{
+      var canL=false,canR=false;
+      if(myTurn&&T.selected>=0){ var sf=fitsIn(T.board,T.left,T.right,T.hands[0][T.selected]); canL=sf.l; canR=sf.r; }
+      teamsScene.setEnds(T.left,T.right,canL,canR,myTurn&&T.selected>=0);
+    }
+    teamsScene.prune(T.hands[0].concat(T.board));
+  }
+  var passBtn=document.getElementById('tPassBtn');
+  passBtn.disabled=!(T.active&&!T.busy&&T.turn===0&&T.board.length>0&&!anyPlayableIn(T.board,T.left,T.right,T.hands[0]));
+}
+function tPickTile(i){
+  if(!T.active||T.busy||T.turn!==0) return;
+  var t=T.hands[0][i]; if(!t) return;
+  if(T.board.length===0){ tDoPlayerMove(i,'R'); return; }
+  var f=fitsIn(T.board,T.left,T.right,t);
+  if(!f.l&&!f.r){ if(teamsScene) teamsScene.setAuto(1); tlog(msg('noFit')(t,T.left,T.right)); return; }
+  if(T.selected===i){ T.selected=-1; if(teamsScene) teamsScene.setAuto(1); renderTeams(); return; }
+  T.selected=i; if(teamsScene) teamsScene.setAuto(0.86); renderTeams();
+  tlog(msg('selectedHint')(t,f.l,f.r));
+}
+if(teamsScene){
+  teamsScene.onPickHand=function(i){ tPickTile(i); };
+  teamsScene.onPickEnd=function(side){ if(T.selected>=0&&T.turn===0){ var i=T.selected; T.selected=-1; tDoPlayerMove(i,side); } };
+}
+function tDoPlayerMove(i,side){
+  if(ON.teams){ onPlayTeams(i,side); return; }
+  hideBanner('teamsWin');
+  var placed=placeTile(T.board,T,T.hands[0],i,side);
+  T.passes=0; T.selected=-1; T.lastSpawn=null;
+  if(teamsScene) teamsScene.pulseZoom();
+  tlog(msg('tPlayed')(msg('nameYou')(),placed,side,true));
+  postMove(0);
+}
+function botPlay(){
+  if(!T.active) return;
+  var p=T.turn, hand=T.hands[p];
+  if(T.board.length>0&&!anyPlayableIn(T.board,T.left,T.right,hand)){
+    T.passes++;
+    tlog(msg('tPass')(msg('name')(p),false,T.left,T.right));
+    if(teamsScene) teamsScene.passZoom();
+    renderTeams();
+    if(T.passes>=4){ endBlockedTeams(); return; }
+    advanceTurn();
+    return;
+  }
+  var best=-1,bestScore=-1,bestSide='R';
+  hand.forEach(function(t,i){
+    var f=fitsIn(T.board,T.left,T.right,t);
+    if(f.l||f.r||T.board.length===0){
+      var s=t[0]+t[1]+(t[0]===t[1]?0.5:0);
+      if(s>bestScore){ bestScore=s; best=i; bestSide=f.r?'R':'L';
+        if(f.l&&f.r&&T.left!==T.right&&t[0]!==t[1]){
+          /* pick the side whose new end matches more of my remaining tiles */
+          var newL=(t[1]===T.left)?t[0]:t[1], newR=(t[0]===T.right)?t[1]:t[0];
+          var cL=0,cR=0;
+          hand.forEach(function(o,j){ if(j!==i){ if(o[0]===newL||o[1]===newL) cL++; if(o[0]===newR||o[1]===newR) cR++; } });
+          bestSide=(cL>cR)?'L':'R';
+        }
+      }
+    }
+  });
+  if(best<0){ advanceTurn(); return; }
+  T.lastSpawn=seatSpawn(p);
+  var placed=placeTile(T.board,T,hand,best,T.board.length===0?'R':bestSide);
+  T.passes=0;
+  if(teamsScene) teamsScene.pulseZoom();
+  tlog(msg('tPlayed')(msg('name')(p),placed,T.board.length<=1?'R':bestSide,false));
+  postMove(p);
+}
+function postMove(p){
+  if(T.hands[p].length===0){ endDominoTeams(p); return; }
+  advanceTurn();
+}
+function advanceTurn(){
+  T.turn=(T.turn+1)%4;
+  if(T.turn===0){ T.busy=false; renderTeams(); }
+  else { T.busy=true; renderTeams(); setTimeout(botPlay,850); }
+}
+function endDominoTeams(p){
+  T.active=false; T.busy=false; T.selected=-1;
+  var us=(p%2===0);
+  var pts=us? teamPips(1) : teamPips(0);
+  if(us) T.scoreUs+=pts; else T.scoreThem+=pts;
+  T.lastWinner=p;
+  tlog(msg('tDomino')(msg('name')(p),p===0,pts));
+  showBanner('teamsWin', us?msg('bDominoUs')():msg('bDominoThem')(), msg('bPts')(pts));
+  renderTeams(); matchCheckTeams();
+}
+function endBlockedTeams(){
+  T.active=false; T.busy=false; T.selected=-1;
+  var us=teamPips(0), them=teamPips(1);
+  if(us===them){ tlog(msg('tBlockedTie')(us,them)); showBanner('teamsWin',msg('bTie')(),''); renderTeams(); return; }
+  if(us<them){
+    var pts=them-us; T.scoreUs+=pts;
+    T.lastWinner = pipSum(T.hands[0])<=pipSum(T.hands[2])?0:2;
+    tlog(msg('tBlockedUs')(us,them,pts));
+    showBanner('teamsWin',msg('bBlockUs')(),msg('bPts')(pts));
+  } else {
+    var pts2=us-them; T.scoreThem+=pts2;
+    T.lastWinner = pipSum(T.hands[1])<=pipSum(T.hands[3])?1:3;
+    tlog(msg('tBlockedThem')(us,them,pts2));
+    showBanner('teamsWin',msg('bBlockThem')(),msg('bPts')(pts2));
+  }
+  renderTeams(); matchCheckTeams();
+}
+function matchCheckTeams(){
+  if(T.scoreUs>=100){ tlog(tLogEl.innerHTML+msg('tMatchUs')()); showBanner('teamsWin',msg('bMatchUs')(),msg('bCoffee')()); T.scoreUs=0; T.scoreThem=0; renderTeams(); }
+  else if(T.scoreThem>=100){ tlog(tLogEl.innerHTML+msg('tMatchThem')()); showBanner('teamsWin',msg('bMatchThem')(),''); T.scoreUs=0; T.scoreThem=0; renderTeams(); }
+}
+document.getElementById('tPassBtn').addEventListener('click',function(){
+  if(ON.teams){ onPassTeams(); return; }
+  if(!T.active||T.busy||T.turn!==0) return;
+  if(anyPlayableIn(T.board,T.left,T.right,T.hands[0])) return;
+  T.passes++;
+  tlog(msg('tPass')(msg('nameYou')(),true,T.left,T.right));
+  if(teamsScene) teamsScene.passZoom();
+  if(T.passes>=4){ endBlockedTeams(); return; }
+  advanceTurn();
+});
+document.getElementById('tNewRound').addEventListener('click',function(){
+  if(ON.teams){ tlog(t('on.nextRound')); return; }
+  hideBanner('teamsWin');
+  if(teamsScene) teamsScene.setAuto(1);
+  var deck=[]; for(var a=0;a<=6;a++) for(var b=a;b<=6;b++) deck.push([a,b]);
+  for(var i=deck.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=deck[i]; deck[i]=deck[j]; deck[j]=tmp; }
+  T.hands=[deck.slice(0,7),deck.slice(7,14),deck.slice(14,21),deck.slice(21,28)];
+  T.board=[]; T.left=null; T.right=null; T.active=true; T.passes=0; T.selected=-1; T.lastSpawn=null;
+  var opener=T.lastWinner;
+  if(opener<0){
+    var bestV=-1;
+    T.hands.forEach(function(h,p){ h.forEach(function(t){ if(t[0]===t[1]&&t[0]>bestV){ bestV=t[0]; opener=p; } }); });
+    if(opener<0) opener=0;
+  }
+  T.turn=opener;
+  T.busy=(opener!==0);
+  renderTeams();
+  tlog(msg('tRoundStart')(msg('name')(opener),opener===0,T.lastWinner<0));
+  if(opener!==0) setTimeout(botPlay,950);
+});
+
+/* ================= Zoom buttons ================= */
+document.querySelectorAll('.zoom-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var sc = btn.dataset.scene==='duel' ? duelScene : teamsScene;
+    if(sc) sc.zoomBy(btn.dataset.zoom==='in' ? -0.15 : 0.15);
+  });
+});
+
+/* ================= Init, Darija first ================= */
+setLang('dz');
+</script>
+<script>
+/* ================= Online rooms =================
+   Same 3D table, but the moves come from the server. The server is
+   the referee: it deals, validates every tile, counts the bent.
+   Here we just mirror its state into G / T and let the usual
+   renderGame() / renderTeams() draw it. */
+var ON={ws:null,duel:false,teams:false,seat:-1,code:'',lastChain:0};
+var tileCache={};
+function CT(a,b){
+  var k=Math.min(a,b)+'-'+Math.max(a,b);
+  if(!tileCache[k]) tileCache[k]=[a,b];
+  var t=tileCache[k]; t[0]=a; t[1]=b; /* flip in place, like placeTile does */
+  return t;
+}
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function onName(id){
+  var v=document.getElementById(id).value.trim();
+  return v||('لاعب '+Math.floor(100+Math.random()*900));
+}
+function onSend(o){ if(ON.ws&&ON.ws.readyState===1) ON.ws.send(JSON.stringify(o)); }
+
+function onConnect(mode,firstMsg){
+  if(ON.ws){ try{ ON.ws.close(); }catch(e){} ON.ws=null; }
+  var proto=location.protocol==='https:'?'wss':'ws';
+  ON.ws=new WebSocket(proto+'://'+location.host);
+  ON.ws.onopen=function(){ onSend(firstMsg); };
+  ON.ws.onmessage=function(ev){ onMsg(mode,JSON.parse(ev.data)); };
+  ON.ws.onclose=function(){
+    if(ON.duel) document.getElementById('duelLobbyMsg').textContent=t('on.off');
+    if(ON.teams) document.getElementById('teamsLobbyMsg').textContent=t('on.off');
+  };
+}
+
+function onMsg(mode,m){
+  var pre = mode==='duel' ? 'duel' : 'teams';
+  if(m.type==='error'){
+    var txt = m.msg==='room not found' ? t('on.notFound') : (m.msg==='room full' ? t('on.full') : m.msg);
+    document.getElementById(pre+'LobbyMsg').textContent=txt;
+    if(mode==='duel') glog(esc(txt)); else tlog(esc(txt));
+    return;
+  }
+  if(m.type==='created'||m.type==='joined'){
+    ON.seat=m.seat; ON.code=m.code; ON.lastChain=0;
+    document.getElementById(pre+'Lobby').hidden=true;
+    document.getElementById(pre+'OnlineStatus').hidden=false;
+    document.getElementById(pre+'RoomCode').textContent=m.code;
+    document.getElementById(pre+'LobbyMsg').textContent='';
+    return;
+  }
+  if(m.type==='state'){
+    var joined=m.names.filter(Boolean).length;
+    var need=mode==='duel'?2:4;
+    document.getElementById(pre+'Players').textContent =
+      (m.started? '' : t('on.waiting')+' · ') + joined+' / '+need+' '+t('on.players');
+    if(mode==='duel') onDuelState(m); else onTeamsState(m);
+  }
+}
+
+function onLogText(s){
+  return s.log.map(function(l){
+    return esc(l.replace(/seat (\d)/g,function(mm,n){ return s.names[+n]||mm; }));
+  }).join('<br>');
+}
+
+/* ---- duel online ---- */
+function onDuelState(s){
+  var other=1-ON.seat;
+  G.player=s.hand.map(function(x){ return CT(x[0],x[1]); });
+  G.bot=new Array(s.counts[other]||0);
+  G.souk=new Array(s.souk||0);
+  G.board=s.chain.map(function(x){ return CT(x[0],x[1]); });
+  G.left=s.ends?s.ends.L:null; G.right=s.ends?s.ends.R:null;
+  G.scoreYou=s.scores[ON.seat]; G.scoreBot=s.scores[other];
+  G.active=s.started; G.busy=(s.turn!==ON.seat);
+  if(G.selected>=G.player.length) G.selected=-1;
+  if(s.chain.length>ON.lastChain) G.lastSpawn=(s.turn===ON.seat)?{x:0,y:1.4,z:-6.2}:null;
+  ON.lastChain=s.chain.length;
+  var botLbl=document.querySelector('#game-duel [data-i18n="duel.bot"]');
+  if(botLbl&&s.names[other]) botLbl.textContent=s.names[other];
+  renderGame();
+  if(s.log&&s.log.length) glog(onLogText(s));
+  if(s.roundEnd){
+    var r=s.roundEnd;
+    if(r.winner===-1) showBanner('duelWin',msg('bTie')(),'');
+    else{
+      var iWon=(r.winner===ON.seat);
+      if(r.matchOver) showBanner('duelWin', iWon?msg('bMatchYou')():msg('bMatchBot')(), iWon?msg('bCoffee')():'');
+      else if(r.blocked) showBanner('duelWin', iWon?msg('bBlockYou')():msg('bBlockBot')(), msg('bPts')(r.points));
+      else showBanner('duelWin', iWon?msg('bDominoYou')():msg('bDominoBot')(), msg('bPts')(r.points));
+    }
+  }
+}
+function onPlayDuel(i,side){
+  var tile=G.player[i]; if(!tile) return;
+  hideBanner('duelWin');
+  onSend({type:'play',tile:[tile[0],tile[1]],end:side});
+  G.busy=true; G.selected=-1; renderGame();
+}
+function onDigDuel(){
+  if(!G.active||G.busy) return;
+  onSend({type: G.souk.length>0 ? 'dig' : 'pass'});
+}
+
+/* ---- teams online ---- */
+function onTeamsState(s){
+  var my=ON.seat;
+  function local(sv){ return (sv-my+4)%4; }
+  T.hands=[[],[],[],[]];
+  T.hands[0]=s.hand.map(function(x){ return CT(x[0],x[1]); });
+  for(var sv=0;sv<4;sv++){ if(sv!==my) T.hands[local(sv)]=new Array(s.counts[sv]||0); }
+  T.board=s.chain.map(function(x){ return CT(x[0],x[1]); });
+  T.left=s.ends?s.ends.L:null; T.right=s.ends?s.ends.R:null;
+  T.turn=local(s.turn);
+  T.scoreUs=s.scores[my%2]; T.scoreThem=s.scores[1-(my%2)];
+  T.active=s.started; T.busy=(T.turn!==0);
+  if(T.selected>=T.hands[0].length) T.selected=-1;
+  if(s.chain.length>ON.lastChain){ var prev=(s.turn+3)%4; T.lastSpawn=seatSpawn(local(prev)); }
+  ON.lastChain=s.chain.length;
+  renderTeams();
+  var banner=document.getElementById('tTurn');
+  if(s.started) banner.textContent = (s.turn===my) ? t('on.yourTurn') : (t('on.turnOf')+(s.names[s.turn]||''));
+  if(s.log&&s.log.length) tlog(onLogText(s));
+  if(s.roundEnd){
+    var r=s.roundEnd;
+    if(r.winner===-1) showBanner('teamsWin',msg('bTie')(),'');
+    else{
+      var usWon=((r.winner%2)===(my%2));
+      if(r.matchOver) showBanner('teamsWin', usWon?msg('bMatchUs')():msg('bMatchThem')(), usWon?msg('bCoffee')():'');
+      else if(r.blocked) showBanner('teamsWin', usWon?msg('bBlockUs')():msg('bBlockThem')(), msg('bPts')(r.points));
+      else showBanner('teamsWin', usWon?msg('bDominoUs')():msg('bDominoThem')(), msg('bPts')(r.points));
+    }
+  }
+}
+function onPlayTeams(i,side){
+  var tile=T.hands[0][i]; if(!tile) return;
+  hideBanner('teamsWin');
+  onSend({type:'play',tile:[tile[0],tile[1]],end:side});
+  T.busy=true; T.selected=-1; renderTeams();
+}
+function onPassTeams(){
+  if(!T.active||T.busy||T.turn!==0) return;
+  onSend({type:'pass'});
+}
+
+/* ---- lobby wiring ---- */
+function onLeave(mode){
+  if(ON.ws){ try{ ON.ws.close(); }catch(e){} ON.ws=null; }
+  var pre = mode==='duel' ? 'duel' : 'teams';
+  document.getElementById(pre+'OnlineStatus').hidden=true;
+  document.getElementById(pre+'Lobby').hidden=true;
+  document.getElementById(pre+'ModeOnline').classList.remove('active');
+  document.getElementById(pre+'ModeBot').classList.add('active');
+  if(mode==='duel'){ ON.duel=false; G.active=false; G.busy=false; G.selected=-1; renderGame(); }
+  else { ON.teams=false; T.active=false; T.busy=false; T.selected=-1; renderTeams(); }
+  ON.seat=-1; ON.code='';
+}
+function wireLobby(mode){
+  var pre = mode==='duel' ? 'duel' : 'teams';
+  document.getElementById(pre+'ModeBot').addEventListener('click',function(){ onLeave(mode); });
+  document.getElementById(pre+'ModeOnline').addEventListener('click',function(){
+    document.getElementById(pre+'ModeBot').classList.remove('active');
+    this.classList.add('active');
+    if(mode==='duel') ON.duel=true; else ON.teams=true;
+    document.getElementById(pre+'Lobby').hidden=false;
+    document.getElementById(pre+'LobbyMsg').textContent=t('on.sendCode');
+  });
+  document.getElementById(pre+'Create').addEventListener('click',function(){
+    if(mode==='duel') ON.duel=true; else ON.teams=true;
+    onConnect(mode,{type:'create',mode:mode,name:onName(pre+'Name')});
+  });
+  document.getElementById(pre+'Join').addEventListener('click',function(){
+    var code=document.getElementById(pre+'JoinCode').value.trim().toUpperCase();
+    if(code.length!==4){ document.getElementById(pre+'LobbyMsg').textContent=t('on.badCode'); return; }
+    if(mode==='duel') ON.duel=true; else ON.teams=true;
+    onConnect(mode,{type:'join',code:code,name:onName(pre+'Name')});
+  });
+  document.getElementById(pre+'Leave').addEventListener('click',function(){ onLeave(mode); });
+}
+wireLobby('duel');
+wireLobby('teams');
 </script>
 </body>
 </html>
