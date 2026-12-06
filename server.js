@@ -8,19 +8,24 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
-const page = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
+const PUB = path.join(__dirname, 'public');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.css': 'text/css' };
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/' || req.url === '/index.html') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(page);
-  } else if (req.url === '/health') {
+  if (req.url === '/health') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end('ok');
-  } else {
-    res.writeHead(404);
-    res.end('not found');
+    return;
   }
+  // static files from public/ (the site + three.min.js)
+  let file = req.url === '/' ? '/index.html' : req.url.split('?')[0];
+  file = path.normalize(path.join(PUB, file));
+  if (!file.startsWith(PUB)) { res.writeHead(403); res.end('no'); return; }
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404); res.end('not found'); return; }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    res.end(data);
+  });
 });
 
 const wss = new WebSocketServer({ server });
