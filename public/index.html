@@ -9,7 +9,13 @@
   body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #111; color: #f5f5f5; min-height: 100vh; }
   .wrap { max-width: 900px; margin: 0 auto; padding: 16px; }
   h1 { font-size: 28px; text-align: center; margin: 12px 0 4px; letter-spacing: .5px; }
-  .sub { text-align: center; color: #aaa; font-size: 14px; margin-bottom: 18px; }
+  h2 { font-size: 22px; margin: 26px 0 10px; }
+  h3 { font-size: 17px; margin: 16px 0 6px; }
+  p { line-height: 1.8; color: #ddd; }
+  .sub { text-align: center; color: #aaa; font-size: 14px; margin-bottom: 14px; }
+  nav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  nav a { color: #fff; text-decoration: none; border: 1px solid #444; border-radius: 999px; padding: 7px 16px; font-size: 14px; }
+  nav a:hover { background: #fff; color: #000; }
   .card { background: #1c1c1c; border: 1px solid #333; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
   input, button { font: inherit; }
   input { background: #000; color: #fff; border: 1px solid #444; border-radius: 10px; padding: 10px 12px; width: 100%; margin-bottom: 10px; }
@@ -45,6 +51,25 @@
   .banner .big { font-size: 34px; font-weight: 800; margin-bottom: 8px; }
   .err { color: #f88; text-align: center; min-height: 20px; font-size: 14px; margin-top: 8px; }
   .turnmsg { text-align: center; font-weight: 700; margin: 10px 0; font-size: 17px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .step { background: #000; border: 1px solid #333; border-radius: 12px; padding: 14px; }
+  .step .num { font-size: 26px; font-weight: 800; }
+  .ex { background: #000; border: 1px solid #333; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 14px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+  .chip { border: 1px solid #555; border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer; background: transparent; color: #fff; }
+  .chip.on { background: #fff; color: #000; font-weight: 700; }
+  .words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .word { background: #000; border: 1px solid #333; border-radius: 12px; padding: 14px; }
+  .word .cat { font-size: 12px; color: #999; }
+  .word .w { font-size: 22px; font-weight: 800; margin: 4px 0 2px; }
+  .word .lat { color: #aaa; font-size: 13px; direction: ltr; text-align: right; }
+  .word .say { color: #bbb; font-size: 13px; margin-top: 8px; line-height: 1.7; }
+  .q { background: #000; border: 1px solid #333; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .q .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .q .opts button { text-align: right; background: #1c1c1c; color: #fff; border: 1px solid #444; font-weight: 400; }
+  .q .opts button.good { background: #fff; color: #000; font-weight: 700; }
+  .q .opts button.bad { border-color: #e66; color: #e66; }
+  .q .why { font-size: 13px; color: #bbb; margin-top: 8px; line-height: 1.7; }
 </style>
 </head>
 <body>
@@ -52,44 +77,100 @@
   <h1>دومينو أونلاين</h1>
   <div class="sub">الدومينو الجزائري مع صحابك، الأول لـ100 بنط</div>
 
-  <div id="lobby" class="card">
-    <input id="name" placeholder="اسمك (مثلا مختار)" maxlength="20">
-    <div class="row">
-      <button id="createDuel">ماتش فردي (2 لاعبين)</button>
-      <button id="createTeams">فرق (4 لاعبين)</button>
+  <nav>
+    <a href="#play">العب</a>
+    <a href="#basics">الأساسيات</a>
+    <a href="#words">كلمات الدارجة</a>
+    <a href="#quiz">الكويز</a>
+  </nav>
+
+  <!-- the game -->
+  <div id="play">
+    <div id="lobby" class="card">
+      <input id="name" placeholder="اسمك" maxlength="20">
+      <div class="row">
+        <button id="createDuel">ماتش فردي (2 لاعبين)</button>
+        <button id="createTeams">فرق (4 لاعبين)</button>
+      </div>
+      <div style="height:14px"></div>
+      <input id="joinCode" placeholder="كود الغرفة (4 حروف)" maxlength="4" style="text-transform:uppercase; direction:ltr; text-align:center;">
+      <button id="joinBtn" class="ghost" style="width:100%">ادخل للغرفة</button>
+      <div class="err" id="lobbyErr"></div>
     </div>
-    <div style="height:14px"></div>
-    <input id="joinCode" placeholder="كود الغرفة (4 حروف)" maxlength="4" style="text-transform:uppercase; direction:ltr; text-align:center;">
-    <button id="joinBtn" class="ghost" style="width:100%">ادخل للغرفة</button>
-    <div class="err" id="lobbyErr"></div>
+
+    <div id="waiting" class="card hidden">
+      <div style="text-align:center; margin-bottom:8px;">ابعت الكود لصحابك:</div>
+      <div class="code" id="roomCode"></div>
+      <div style="text-align:center; color:#aaa; margin-top:8px;" id="waitMsg">نستنى اللاعبين...</div>
+    </div>
+
+    <div id="game" class="hidden">
+      <div class="scores" id="scores"></div>
+      <div class="players" id="players"></div>
+      <div class="table"><div class="chain" id="chain"></div></div>
+      <div class="turnmsg" id="turnMsg"></div>
+      <div class="hand" id="hand"></div>
+      <div class="actions">
+        <button id="playL" disabled>حط على اليسار</button>
+        <button id="playR" disabled>حط على اليمين</button>
+        <button id="digBtn" class="ghost hidden">احفر في السوق</button>
+        <button id="passBtn" class="ghost hidden">فات (باس)</button>
+      </div>
+      <div class="err" id="gameErr"></div>
+      <div class="log" id="log"></div>
+    </div>
   </div>
 
-  <div id="waiting" class="card hidden">
-    <div style="text-align:center; margin-bottom:8px;">ابعت الكود لصحابك:</div>
-    <div class="code" id="roomCode"></div>
-    <div style="text-align:center; color:#aaa; margin-top:8px;" id="waitMsg">نستنى اللاعبين...</div>
+  <!-- the basics -->
+  <h2 id="basics">الأساسيات في 30 ثانية</h2>
+  <p>قانون واحد يسير اللعبة كاملة: البياسة تتحط غير بجنب طرف عندو نفس الرقم. كلش آخر، الحفير، التبلوكي، والعياط، يخرج من هنا.</p>
+  <div style="height:12px"></div>
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <h3>الطاقم</h3>
+      <p>الطاقم العادي فيه 28 بياسة، من الدوبل بلان [0|0] حتى الدوبل سيس [6|6]. كل نص فيه من 0 حتى 6 نقاط. الجهة الفارغة يتقالها البلان، ما تسوى والو، ومفيدة بزاف بالحيلة.</p>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <h3>السلسلة</h3>
+      <p>البياسات يتحطو في سلسلة طويلة وحدة على الطابلة. دايما كاين زوج أطراف مفتوحة. تلعب في الطرف اليسار ولا اليمين، البياسة تاعك لازم تطابق رقم هذاك الطرف. الدوبل يتحط بالعرض.</p>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <h3>الهدف</h3>
+      <p>كون الأول اللي يلعب بياساتو كامل، ولا، كي تتبلوكي الطابلة، خليك شاد أقل عدد نقاط. تربح النقاط اللي بقاو في يدين الآخرين. الأول اللي يوصل 100 نقطة يربح الماتش.</p>
+    </div>
   </div>
 
-  <div id="game" class="hidden">
-    <div class="scores" id="scores"></div>
-    <div class="players" id="players"></div>
-    <div class="table"><div class="chain" id="chain"></div></div>
-    <div class="turnmsg" id="turnMsg"></div>
-    <div class="hand" id="hand"></div>
-    <div class="actions">
-      <button id="playL" disabled>حط على اليسار</button>
-      <button id="playR" disabled>حط على اليمين</button>
-      <button id="digBtn" class="ghost hidden">احفر في السوق</button>
-      <button id="passBtn" class="ghost hidden">فات (باس)</button>
-    </div>
-    <div class="err" id="gameErr"></div>
-    <div class="log" id="log"></div>
-  </div>
+  <h3>النهاية 1: "دومينو!"</h3>
+  <p>لعبت آخر بياسة تاعك. تربح كامل النقاط اللي بقاو في يدي كل خصم (في الفرق: في يدي الخصمين الزوج). نظيفة، بصوت عالي، وتستاهل جولة تعليقات من الطابلة كاملة.</p>
+  <div class="ex">مثال: الخصوم شادين [6|3] و[5|5]، يعني 9 + 10 = 19 بنط ليك.</div>
+
+  <h3>النهاية 2: تبلوكي (مبلوكية)</h3>
+  <p>الطرفين الزوج يبينو أرقام ما عند حتى واحد. اللعبة تبلوكات. كل واحد يعد النقاط في يدو: المجموع الأصغر يربح المانش ويربح الفرق، نقاط الآخرين ناقص نقاطو. تعادل في المجاميع؟ المانش عادة تتعاود ولا تتقسم، على حساب قانون الدار.</p>
+  <div class="ex">مثال: نتا شاد 8 نقاط، والخصم تاعك شاد 21، تربح 21 ناقص 8 = 13 بنط.</div>
+
+  <!-- the words -->
+  <h2 id="words">كلمات الدارجة، كلمات الطابلة</h2>
+  <p>كلمات طابلة الدومينو الجزائري بالدارجة. تعلّم هاذو وتولي تتبع أي ماتش، وتبان كيما عندك سنين تلعب. اضغط على صنف ولا قلب.</p>
+  <div style="height:10px"></div>
+  <input id="wordSearch" placeholder="قلب على كلمة… جرّب: بلوك، حفر، بنط، دوبل">
+  <div class="chips" id="wordChips"></div>
+  <div class="words" id="wordGrid"></div>
+
+  <!-- the quiz -->
+  <h2 id="quiz">الامتحان الأخير، واجد للقهوة؟</h2>
+  <p>خمسة أسئلة. جاوبهم صح وتقدر تقعد في أي طابلة في الجزائر بلا خوف.</p>
+  <div style="height:12px"></div>
+  <div id="quizBox"></div>
+  <div class="scores" id="quizScore"></div>
 </div>
 
 <div id="banner" class="banner hidden"><div class="box"><div class="big" id="bannerBig"></div><div id="bannerSmall"></div></div></div>
 
 <script>
+// ---------- the game ----------
 const $ = id => document.getElementById(id);
 let ws, mySeat = -1, myMode = 'duel', selected = null, lastState = null;
 
@@ -98,12 +179,18 @@ const PIPS = {
 };
 function halfEl(n) {
   const h = document.createElement('div'); h.className = 'half';
-  for (let i = 0; i < 9; i++) { const p = document.createElement('div'); p.className = 'pip' + (PIPS[n].includes(i) ? ' on' : ''); h.appendChild(p); }
+  for (let i = 0; i < 9; i++) {
+    const p = document.createElement('div');
+    p.className = 'pip' + (PIPS[n].includes(i) ? ' on' : '');
+    h.appendChild(p);
+  }
   return h;
 }
 function tileEl(t, vert) {
-  const d = document.createElement('div'); d.className = 'tile' + (vert ? ' vert' : '');
-  d.appendChild(halfEl(t[0])); d.appendChild(halfEl(t[1]));
+  const d = document.createElement('div');
+  d.className = 'tile' + (vert ? ' vert' : '');
+  d.appendChild(halfEl(t[0]));
+  d.appendChild(halfEl(t[1]));
   return d;
 }
 
@@ -116,22 +203,30 @@ function connect(cb) {
 }
 function send(o) { ws.send(JSON.stringify(o)); }
 
+// no name typed? give a random one so two windows do not collide
+function myName() {
+  const typed = $('name').value.trim();
+  if (typed) return typed;
+  return 'لاعب ' + Math.floor(100 + Math.random() * 900);
+}
+
 $('createDuel').onclick = () => start('duel');
 $('createTeams').onclick = () => start('teams');
 function start(mode) {
-  const name = $('name').value.trim() || 'لاعب';
-  connect(() => send({ type: 'create', mode, name }));
+  const name = myName();
+  connect(() => send({ type: 'create', mode: mode, name: name }));
 }
 $('joinBtn').onclick = () => {
-  const name = $('name').value.trim() || 'لاعب';
   const code = $('joinCode').value.trim().toUpperCase();
   if (code.length !== 4) { $('lobbyErr').textContent = 'الكود لازم يكون 4 حروف'; return; }
-  connect(() => send({ type: 'join', code, name }));
+  const name = myName();
+  connect(() => send({ type: 'join', code: code, name: name }));
 };
 
 function handle(m) {
   if (m.type === 'error') {
-    $('lobbyErr').textContent = m.msg; $('gameErr').textContent = m.msg;
+    $('lobbyErr').textContent = m.msg;
+    $('gameErr').textContent = m.msg;
     setTimeout(() => { $('gameErr').textContent = ''; }, 2500);
     return;
   }
@@ -148,35 +243,34 @@ function handle(m) {
 function render(s) {
   lastState = s;
   if (!s.started) {
-    $('waiting').classList.remove('hidden'); $('game').classList.add('hidden');
+    $('waiting').classList.remove('hidden');
+    $('game').classList.add('hidden');
     const joined = s.names.filter(Boolean).length;
     const need = s.mode === 'duel' ? 2 : 4;
     $('waitMsg').textContent = 'اللاعبين: ' + joined + ' / ' + need;
     return;
   }
-  $('waiting').classList.add('hidden'); $('game').classList.remove('hidden');
+  $('waiting').classList.add('hidden');
+  $('game').classList.remove('hidden');
 
-  // scores
   if (s.mode === 'duel') {
     $('scores').textContent = (s.names[0] || '') + ' ' + s.scores[0] + ' : ' + s.scores[1] + ' ' + (s.names[1] || '');
   } else {
     $('scores').textContent = 'فريقك ' + s.scores[mySeat % 2] + ' : ' + s.scores[1 - (mySeat % 2)] + ' الفريق الثاني';
   }
 
-  // players
   const pl = $('players'); pl.innerHTML = '';
   s.names.forEach((n, i) => {
-    const d = document.createElement('div'); d.className = 'p' + (s.turn === i ? ' turn' : '');
+    const d = document.createElement('div');
+    d.className = 'p' + (s.turn === i ? ' turn' : '');
     d.innerHTML = '<span class="nm">' + (n || '...') + (i === mySeat ? ' (انت)' : '') + '</span><br>' +
       'البياسات: ' + (s.counts[i] ?? 0) + (s.connected[i] ? '' : ' <span class="off">منقطع</span>');
     pl.appendChild(d);
   });
 
-  // chain
   const ch = $('chain'); ch.innerHTML = '';
   s.chain.forEach(t => ch.appendChild(tileEl(t, t[0] === t[1])));
 
-  // hand
   const hd = $('hand'); hd.innerHTML = '';
   s.hand.forEach((t, i) => {
     const el = tileEl(t, false);
@@ -200,8 +294,10 @@ function render(s) {
 function showBanner(s) {
   const r = s.roundEnd;
   let big, small;
-  if (r.winner === -1) { big = 'تبلوكي'; small = 'تعادل، ما كاين حتى بنط'; }
-  else {
+  if (r.winner === -1) {
+    big = 'تبلوكي';
+    small = 'تعادل، ما كاين حتى بنط';
+  } else {
     const iWon = s.mode === 'duel' ? r.winner === mySeat : (r.winner % 2) === (mySeat % 2);
     big = r.matchOver ? (iWon ? 'ربحت الماتش!' : 'خسرت الماتش') : (r.blocked ? 'تبلوكي' : 'دومينو!');
     small = (s.names[r.winner] || '') + ' ربح ' + r.points + ' بنط. النتيجة: ' + r.scores[0] + ' : ' + r.scores[1];
@@ -214,13 +310,160 @@ function showBanner(s) {
 
 function play(end) {
   if (selected === null || !lastState) return;
-  send({ type: 'play', tile: lastState.hand[selected], end });
+  send({ type: 'play', tile: lastState.hand[selected], end: end });
   selected = null;
 }
 $('playL').onclick = () => play('L');
 $('playR').onclick = () => play('R');
 $('digBtn').onclick = () => send({ type: 'dig' });
 $('passBtn').onclick = () => send({ type: 'pass' });
+
+// ---------- the words ----------
+const WORDS = [
+  { w: 'تبلوكي', lat: 'Tblouki', cat: 'الحساب والنهايات',
+    def: 'اللعبة تبلوكات. الطرفين الزوج يبينو أرقام ما عند حتى واحد، المانش تحبس وكل واحد يعد نقاطو. اليد الخفيفة تربح.',
+    say: '"Tbloukat el partie!" يعني اللعبة تبلوكات.' },
+  { w: 'تحفر', lat: 'Tahfer (Ahfer!)', cat: 'الأفعال',
+    def: 'تحفر. كي ما عندكش بياسة تصلح، تجبد من السوق وحدة بوحدة حتى تقدر تلعب. "احفر!" هي الأمر، والعيطة المفضلة تاع الطابلة.',
+    say: '"Ma 3andich… ghir nahfer." يعني ما عنديش، غير نحفر.' },
+  { w: 'البنط', lat: 'El Bent', cat: 'الحساب والنهايات',
+    def: 'النقطة، من الفرنسية "point". هي النتيجة تاعك. كل نقطة تبقى في يد الخاسر تولي بنط للرابح. الأول لـ100 بنط يدي الماتش.',
+    say: '"Chhal el bent?" يعني شحال النتيجة؟' },
+  { w: 'الدوش', lat: 'Ed-Douch', cat: 'البياسات والطابلة',
+    def: 'الدوبل، النصين الزوج كيف كيف، من الفرنسية "double". يتحط بالعرض في السلسلة. الدوش سيس [6|6] هو البياسة الملك اللي يفتح أول مانش.',
+    say: '"3andi ed-douch six!" يعني عندي الدوبل سيس.' },
+  { w: 'البلان', lat: 'El Blanc', cat: 'البياسات والطابلة',
+    def: 'الجهة الفارغة، الـ0 تاع البياسة، من الفرنسية "blanc". تسوى صفر نقطة، وهذا يخلي البياسات المليانة بلان ملاح يتشدو كي التبلوكي يقرب.',
+    say: '"El blanc ma yetsawwalch." يعني البلان ما يتحسبش.' },
+  { w: 'السوق', lat: 'Es-Souk', cat: 'البياسات والطابلة',
+    def: 'كومة البياسات المقلوبة اللي ما تجبدوش. كاين غير عند 2 ولا 3 لاعبين، على خاطر عند 4 الـ28 كامل يتفرقو. هو البلاصة وين تحفر.',
+    say: '"Rouh l\'es-souk!" يعني روح للسوق، احفر.' },
+  { w: 'بياسة', lat: 'Piassa', cat: 'البياسات والطابلة',
+    def: 'بياسة وحدة، من الفرنسية "pièce". تتقال ثاني حجرة.',
+    say: '"Bqatli piassa waheda!" يعني بقاتلي بياسة وحدة.' },
+  { w: 'يخلّط', lat: 'Ykhallet', cat: 'الأفعال',
+    def: 'يخلط، البياسات مقلوبة، يدورو مسطحين على الطابلة من عند كل واحد في نفس الوقت.',
+    say: '"Khallet mlih!" يعني خلّط مليح.' },
+  { w: 'يفرّق', lat: 'Yfarraq', cat: 'الأفعال',
+    def: 'يفرق، يوزع الـ7 بياسات لكل لاعب بعد التخليطة.',
+    say: '"Farraq, nta el akhir." يعني فرّق، نتا الأخير.' },
+  { w: 'يباصي', lat: 'Ypassi / Yfawwet', cat: 'الأفعال',
+    def: 'تفوّت دورك كي ما تقدرش تلعب (الخيار الوحيد عند 4 لاعبين، وين ما كاش سوق). التفويتة تبين رقم ما عندكش.',
+    say: '"Passit… ma 3andi hata wahda." يعني فوت، ما عندي حتى وحدة.' },
+  { w: 'يخبط', lat: 'Yakhbat (Khbat)', cat: 'الأفعال',
+    def: 'يخبط بياسة على الطابلة. مسرح صافي، قد ما الخبطة قوية، قد ما الحركة تبان واثقة.',
+    say: '"Khbat-ha w skhat!" يعني خبطها وسكت.' },
+  { w: 'يبلوكي', lat: 'Yblouki', cat: 'الأفعال',
+    def: 'تبلوكي واحد بالقصد، توجّه الأطراف نحو أرقام خصم معين ما عندوش. الفعل اللي وراء تبلوكي، يستعمل كسلاح.',
+    say: '"Rani nblouki fik." يعني راني نبلوكي فيك نتا بالذات.' },
+  { w: 'دومينو', lat: 'Domino!', cat: 'الحساب والنهايات',
+    def: 'العيطة كي تلعب آخر بياسة تاعك وتربح المانش مباشرة. تربح كل نقطة بقات في يدي الخصوم.',
+    say: '"DOMINO! Safi, khlaset." يعني دومينو، صافي خلصت.' },
+  { w: 'يعدّ', lat: 'Y3add', cat: 'الحساب والنهايات',
+    def: 'يعد، النقاط اللي بقاو في اليدين في آخر المانش، ولا الأرقام اللي خرجو على الطابلة أثناء اللعب.',
+    say: '"3add el bent, ktebhom." يعني عد البنط وكتبهم.' },
+  { w: 'مانش', lat: 'Manche', cat: 'الحساب والنهايات',
+    def: 'جولة وحدة من الماتش، من الفرنسية "manche". الماتش (بارتي) يتكون من مانشات حتى واحد يوصل للنتيجة المستهدفة.',
+    say: '"Manche jdida, khallet!" يعني مانش جديدة، خلّط.' },
+  { w: 'شريكي', lat: 'Shriki', cat: 'الناس والهدرة',
+    def: '"الشريك تاعي"، صاحبك في الفريق في لعبة الـ4، يقعد قبالك. اللعب لشريكك هو فن الـ2 ضد 2 كامل.',
+    say: '"Ana m3a shriki, nta ghir etfarrej." يعني أنا مع شريكي، نتا غير تفرج.' },
+  { w: 'الخصم', lat: 'El Khassm', cat: 'الناس والهدرة',
+    def: 'المنافس. في طابلة تاع صحاب، هو ثاني الشخص اللي راه يخلص القهاوي دروك.',
+    say: '"El khassm hfer zouj marrat." يعني الخصم حفر زوج مرات.' },
+  { w: 'القهوة على الخاسر', lat: 'El qahwa 3la el khasir', cat: 'الناس والهدرة',
+    def: 'الرهان التقليدي، يتفق عليه قبل أول تخليطة وما يتنسى أبدا، أبدا.',
+    say: '"Matensach: el qahwa 3la el khasir." يعني ما تنساش، القهوة على الخاسر.' }
+];
+
+const CATS = ['الكل', 'الأفعال', 'البياسات والطابلة', 'الحساب والنهايات', 'الناس والهدرة'];
+let activeCat = 'الكل';
+
+function drawChips() {
+  const box = $('wordChips'); box.innerHTML = '';
+  CATS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (c === activeCat ? ' on' : '');
+    b.textContent = c;
+    b.onclick = () => { activeCat = c; drawChips(); drawWords(); };
+    box.appendChild(b);
+  });
+}
+
+function drawWords() {
+  const q = $('wordSearch').value.trim().toLowerCase();
+  const grid = $('wordGrid'); grid.innerHTML = '';
+  WORDS.filter(x => activeCat === 'الكل' || x.cat === activeCat)
+    .filter(x => !q || x.w.includes(q) || x.lat.toLowerCase().includes(q) || x.def.includes(q))
+    .forEach(x => {
+      const d = document.createElement('div');
+      d.className = 'word';
+      d.innerHTML = '<div class="cat">' + x.cat + '</div>' +
+        '<div class="w">' + x.w + '</div>' +
+        '<div class="lat">' + x.lat + '</div>' +
+        '<p style="margin-top:8px; font-size:14px;">' + x.def + '</p>' +
+        '<div class="say">قولها: ' + x.say + '</div>';
+      grid.appendChild(d);
+    });
+}
+$('wordSearch').oninput = drawWords;
+drawChips();
+drawWords();
+
+// ---------- the quiz ----------
+const QUIZ = [
+  { q: 'الطابلة تبلوكات، الطرفين الزوج ماتو وما يقدر حتى واحد يتحرك. واش صرا؟',
+    opts: ['دومينو!', 'تبلوكي', 'البنط'], good: 1,
+    why: 'تبلوكي: حتى واحد ما يقدر يلعب، كل واحد يعد نقاطو واليد الخفيفة تربح.' },
+  { q: 'ما عندك حتى بياسة تطابق الطرفين، وكاين سوق. واش لازم تدير؟',
+    opts: ['تفوّت مباشرة', 'تعيط دومينو!', 'تحفر، تجبد حتى تلقى بياسة تصلح'], good: 2,
+    why: 'في الفردي كاين سوق: تحفر وحدة بوحدة حتى تجيك بياسة تصلح، ولا يخلص السوق.' },
+  { q: 'في لعبة 4 لاعبين، شحال بياسة ياخذ كل لاعب، وكاين سوق؟',
+    opts: ['7 لكل واحد، ما كاش سوق، الـ28 كامل يتفرقو', '6 لكل واحد، 4 في السوق', '7 لكل واحد، 14 في السوق'], good: 0,
+    why: '4 لاعبين في 7 بياسات = 28، الطاقم كامل يتفرق، ما يبقى والو للسوق.' },
+  { q: 'واش هو "البنط"؟',
+    opts: ['الدوبل سيس', 'النتيجة / النقاط', 'البياسة البلان'], good: 1,
+    why: 'البنط هي النقاط. الأول اللي يوصل 100 بنط يربح الماتش.' },
+  { q: 'راك في ماتش 2 ضد 2 وشريكك فوّت على 4. أفضل حركة؟',
+    opts: ['افتح 4 في جهتو باش يقدر يلعب', 'ما تعطيش خط الـ4، ما عندوش؛ استعملو ضد الخصوم', 'العب أثقل بياسة عندك في أي بلاصة'], good: 1,
+    why: 'كي شريكك يفوّت على رقم، راه يقولك ما عندوش. خلي هذاك الرقم سلاح ضد الخصوم، ماشي ضدو.' }
+];
+
+let quizDone = 0, quizGood = 0;
+function drawQuiz() {
+  const box = $('quizBox'); box.innerHTML = '';
+  QUIZ.forEach((item, qi) => {
+    const d = document.createElement('div');
+    d.className = 'q';
+    d.innerHTML = '<p><b>' + (qi + 1) + '.</b> ' + item.q + '</p>';
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    item.opts.forEach((o, oi) => {
+      const b = document.createElement('button');
+      b.textContent = o;
+      b.onclick = () => {
+        if (b.disabled) return;
+        opts.querySelectorAll('button').forEach(x => x.disabled = true);
+        if (oi === item.good) { b.classList.add('good'); quizGood++; }
+        else {
+          b.classList.add('bad');
+          opts.querySelectorAll('button')[item.good].classList.add('good');
+        }
+        const why = document.createElement('div');
+        why.className = 'why';
+        why.textContent = item.why;
+        d.appendChild(why);
+        quizDone++;
+        $('quizScore').textContent = 'النتيجة: ' + quizGood + ' / ' + QUIZ.length +
+          (quizDone === QUIZ.length ? (quizGood === QUIZ.length ? '، واجد للقهوة!' : '، عاود راجع الكلمات') : '');
+      };
+      opts.appendChild(b);
+    });
+    d.appendChild(opts);
+    box.appendChild(d);
+  });
+}
+drawQuiz();
 </script>
 </body>
 </html>
