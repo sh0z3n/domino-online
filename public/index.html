@@ -140,7 +140,6 @@ footer{margin-top:52px;border-top:1px solid var(--line);padding:24px 0 38px;colo
 <nav class="topnav"><div class="wrap">
   <a href="#play" data-i18n="nav.play">العب</a>
   <a href="#howto" data-i18n="nav.basics">الأساسيات</a>
-  <a href="#vocab" data-i18n="nav.vocab">كلمات الدارجة</a>
   <span class="lang-switch" role="group" aria-label="Language">
     <button class="lang-btn active" id="langDz" type="button" lang="ar">الدارجة</button>
     <button class="lang-btn" id="langEn" type="button">EN</button>
@@ -288,22 +287,7 @@ footer{margin-top:52px;border-top:1px solid var(--line);padding:24px 0 38px;colo
   </div>
 </section>
 
-<section id="vocab">
-  <div class="sec-head">
-    <h2 data-i18n="vocab.title">The Darija vocabulary, the words of the table</h2>
-    <p data-i18n="vocab.sub">كلمات طابلة الدومينو بالدارجة. تعلّم هاذو وتولي تتبع أي ماتش، وتبان كيما عندك سنين تلعب. اضغط على صنف ولا قلب.</p>
-  </div>
-  <div class="search-row">
-    <input id="glossSearch" type="search" data-i18n-ph="vocab.searchPh" placeholder="Search a word… try: block, dig, point, double" aria-label="Search vocabulary">
-    <button class="filter-btn active" data-cat="all" data-i18n="vocab.fAll">All</button>
-    <button class="filter-btn" data-cat="actions" data-i18n="vocab.fActions">Actions</button>
-    <button class="filter-btn" data-cat="tiles" data-i18n="vocab.fTiles">Tiles &amp; table</button>
-    <button class="filter-btn" data-cat="score" data-i18n="vocab.fScore">Score &amp; endings</button>
-    <button class="filter-btn" data-cat="people" data-i18n="vocab.fPeople">People &amp; talk</button>
-  </div>
-  <div class="gloss-grid" id="glossGrid"></div>
-  <p id="glossEmpty" style="display:none;color:var(--muted)" data-i18n="vocab.empty">No word matches, try "hfer", "bent" or "douch".</p>
-</section>
+
 
 </main>
 
@@ -783,7 +767,8 @@ function renderGloss(){
   });
   document.getElementById('glossEmpty').style.display=shown?'none':'block';
 }
-document.getElementById('glossSearch').addEventListener('input',renderGloss);
+var glossSearchEl=document.getElementById('glossSearch');
+if(glossSearchEl) glossSearchEl.addEventListener('input',renderGloss);
 document.querySelectorAll('.filter-btn').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.filter-btn').forEach(function(x){x.classList.remove('active')});
@@ -1064,7 +1049,7 @@ function createDominoScene(canvas){
   }
 
   var clickables=[];
-  var api={onPickHand:null,onPickEnd:null};
+  var api={onPickHand:null,onPickEnd:null,onDragStart:null,onDropTile:null,onDragCancel:null};
 
   api.setChain=function(board,spawn){
     clickables=clickables.filter(function(m){return m.userData.kind!=='end';});
@@ -1145,7 +1130,7 @@ function createDominoScene(canvas){
       var ss=sel?sc*1.15:sc;
       r.mesh.scale.set(ss,ss,ss);
       setTarget(r,x, sel?1.95:0.68, sel?5.35:6.35, EUL_STAND);
-      r.mesh.userData={kind:'hand',index:i};
+      r.mesh.userData={kind:'hand',index:i,rec:r};
       if(can||sel) clickables.push(r.mesh);
       /* No glow on playable tiles, nothing on the table hints what or
          where to play. The selected tile only lifts toward you. */
@@ -1216,15 +1201,44 @@ function createDominoScene(canvas){
     focusTimer=setTimeout(releaseFocus,650);
   };
 
-  /* Picking + orbit */
+  /* Picking + orbit + drag a tile onto the board */
   var ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
   var downX=0,downY=0,downT=0,dragging=false;
   var yaw=0,pitch=0,tYaw=0,tPitch=0,lastDrag=-9999;
-  canvas.addEventListener('pointerdown',function(e){ downX=e.clientX; downY=e.clientY; downT=Date.now(); dragging=false; });
+  var dragRec=null,dragIndex=-1,dragMoved=false,dragX=0,dragZ=6;
+  var dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-1.1);
+  var dragHit=new THREE.Vector3();
+  function pointerRay(e){
+    var rect=canvas.getBoundingClientRect();
+    ptr.x=((e.clientX-rect.left)/rect.width)*2-1;
+    ptr.y=-((e.clientY-rect.top)/rect.height)*2+1;
+    ray.setFromCamera(ptr,camera);
+  }
+  canvas.addEventListener('pointerdown',function(e){
+    downX=e.clientX; downY=e.clientY; downT=Date.now(); dragging=false;
+    pointerRay(e);
+    var hits=ray.intersectObjects(clickables,false);
+    if(hits.length&&hits[0].object.userData.kind==='hand'){
+      dragRec=hits[0].object.userData.rec;
+      dragIndex=hits[0].object.userData.index;
+      dragMoved=false;
+      if(api.onDragStart) api.onDragStart(dragIndex);
+    }
+  });
   canvas.addEventListener('pointermove',function(e){
     if(downT===0) return;
     var dx=e.clientX-downX, dy=e.clientY-downY;
     if(Math.abs(dx)+Math.abs(dy)>8) dragging=true;
+    if(dragRec){
+      if(dragging) dragMoved=true;
+      pointerRay(e);
+      if(ray.ray.intersectPlane(dragPlane,dragHit)){
+        dragX=Math.max(-12.5,Math.min(12.5,dragHit.x));
+        dragZ=Math.max(-4.2,Math.min(6.8,dragHit.z));
+        setTarget(dragRec,dragX,1.5,dragZ,EUL_STAND);
+      }
+      return;
+    }
     if(dragging){
       tYaw=Math.max(-0.45,Math.min(0.45,dx*0.0022));
       tPitch=Math.max(-2,Math.min(3.2,dy*0.012));
@@ -1232,11 +1246,24 @@ function createDominoScene(canvas){
     }
   });
   function endPointer(e){
+    if(dragRec){
+      var idx=dragIndex, wasMoved=dragMoved;
+      dragRec=null; dragIndex=-1; dragMoved=false; downT=0; dragging=false;
+      if(!wasMoved){ if(api.onPickHand) api.onPickHand(idx); return; }
+      var best=null,bestD=3.4;
+      ['L','R'].forEach(function(side){
+        var m=markers[side];
+        if(!m.valid) return;
+        var d=Math.hypot(dragX-m.grp.position.x,dragZ-m.grp.position.z);
+        if(d<bestD){ bestD=d; best=side; }
+      });
+      if(best&&api.onDropTile) api.onDropTile(idx,best);
+      else if(endsState.count===0&&dragZ<4.5&&api.onDropTile) api.onDropTile(idx,'R');
+      else if(api.onDragCancel) api.onDragCancel();
+      return;
+    }
     if(!dragging&&Date.now()-downT<600){
-      var rect=canvas.getBoundingClientRect();
-      ptr.x=((e.clientX-rect.left)/rect.width)*2-1;
-      ptr.y=-((e.clientY-rect.top)/rect.height)*2+1;
-      ray.setFromCamera(ptr,camera);
+      pointerRay(e);
       var hits=ray.intersectObjects(clickables,false);
       if(hits.length){
         var u=hits[0].object.userData;
@@ -1247,7 +1274,10 @@ function createDominoScene(canvas){
     downT=0; dragging=false;
   }
   canvas.addEventListener('pointerup',endPointer);
-  canvas.addEventListener('pointercancel',function(){ downT=0; dragging=false; });
+  canvas.addEventListener('pointercancel',function(){
+    if(dragRec&&api.onDragCancel) api.onDragCancel();
+    dragRec=null; dragIndex=-1; dragMoved=false; downT=0; dragging=false;
+  });
 
   function resize(){
     var w=canvas.clientWidth||canvas.parentNode.clientWidth||600;
@@ -1387,6 +1417,15 @@ function pickTile(i){
 if(duelScene){
   duelScene.onPickHand=function(i){ pickTile(i); };
   duelScene.onPickEnd=function(side){ if(G.selected>=0){ var i=G.selected; G.selected=-1; doPlayerMove(i,side); } };
+  duelScene.onDragStart=function(i){ if(!G.active||G.busy) return; G.selected=i; duelScene.setAuto(0.86); renderGame(); };
+  duelScene.onDropTile=function(i,side){
+    if(!G.active||G.busy){ renderGame(); return; }
+    if(G.board.length===0){ G.selected=-1; doPlayerMove(i,'R'); return; }
+    var f=fits(G.player[i]);
+    if((side==='L'&&f.l)||(side==='R'&&f.r)){ G.selected=-1; doPlayerMove(i,side); }
+    else renderGame();
+  };
+  duelScene.onDragCancel=function(){ renderGame(); };
 }
 function doPlayerMove(i,side){
   if(ON.duel){ onPlayDuel(i,side); return; }
@@ -1556,6 +1595,15 @@ function tPickTile(i){
 if(teamsScene){
   teamsScene.onPickHand=function(i){ tPickTile(i); };
   teamsScene.onPickEnd=function(side){ if(T.selected>=0&&T.turn===0){ var i=T.selected; T.selected=-1; tDoPlayerMove(i,side); } };
+  teamsScene.onDragStart=function(i){ if(!T.active||T.busy||T.turn!==0) return; T.selected=i; teamsScene.setAuto(0.86); renderTeams(); };
+  teamsScene.onDropTile=function(i,side){
+    if(!T.active||T.busy||T.turn!==0){ renderTeams(); return; }
+    if(T.board.length===0){ T.selected=-1; tDoPlayerMove(i,'R'); return; }
+    var f=fitsIn(T.board,T.left,T.right,T.hands[0][i]);
+    if((side==='L'&&f.l)||(side==='R'&&f.r)){ T.selected=-1; tDoPlayerMove(i,side); }
+    else renderTeams();
+  };
+  teamsScene.onDragCancel=function(){ renderTeams(); };
 }
 function tDoPlayerMove(i,side){
   if(ON.teams){ onPlayTeams(i,side); return; }
